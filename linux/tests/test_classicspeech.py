@@ -282,6 +282,7 @@ def test_aChangeInGeneralSettingsIsHeardAndKept(start):
 	said = press(session, "Tab")
 	print("  a check box with Advanced:", said)
 	assert "enable sound" in plain(" ".join(said)) and "check box" not in plain(" ".join(said)), said
+	press(session, "shift+Tab")
 	session.end()
 	again = start(session, app=False)
 	assert inside(again, "result = config.conf['classicSpeech']['defaultProfile']") == "Advanced"
@@ -366,10 +367,13 @@ def test_schemesWindow(start):
 	for _count in range(16):
 		said = press(session, "Down", wait=0.3)
 		here = control(session)
+		if here["name"] in names:
+			break
 		print("    Down:", said)
 		assert here["name"] and tight(here["name"]) in tight(said), (here, said)
 		names.append(here["name"])
-	assert len(set(names)) > 5, names
+	assert names[-1] == "Linda sounds" and len(names) > 10, names
+	print("    Home:", press(session, "Home"))
 	print("    Right:", press(session, "Right"), press(session, "Down"), press(session, "Down"))
 	walk(session)
 	print("  with a voice of its own:")
@@ -607,6 +611,8 @@ for _time in range(2):
 	summary_config.set_page_load_summary_mode("afterReady")
 	mode_indication_config.set_focus_mode_message("Now typing")
 	mode_indication_config.set_browse_mode_message("Now reading")
+# The words are for people who turned Linda's two sounds for the modes off.
+config.conf["virtualBuffers"]["passThroughAudioIndication"] = False
 """)
 	mark = session.mark()
 	startFirefox(session.desktop, PAGE)
@@ -627,6 +633,8 @@ for _time in range(2):
 	said = press(session, "Escape", wait=1.0)
 	print("  Escape:", said)
 	assert "now reading" in plain(" ".join(said)), said
+	inside(session, "plugin._unregister_speech_hook()")
+	print("  Linda alone, Control+Home, F, Enter, Escape:", *[press(session, key, wait=1.0) for key in ("control+Home", "f", "Return", "Escape")])
 	session.end()
 
 
@@ -759,10 +767,9 @@ def test_exportAndImport(start, tmp_path):
 		return press(session, "Return", wait=1.0, until="Information")
 
 	def closed(words):
-		"""The message is closed, and the focus is where it was."""
-		print("  closed:", press(session, "Return", wait=0.8))
+		"""The message is closed, and the focus is where ClassicSpeech puts it, and is said."""
+		print("  closed:", press(session, "Return", wait=0.8, until=words))
 		here = control(session)
-		print("    the focus:", here["name"], here["role"], "of", here["window"], "Linda+Tab:", press(session, session.key + "+Tab"))
 		assert plain(here["name"]).startswith(plain(words)), here
 	tabTo("Export scheme")
 	print("  export:", press(session, "space", wait=1.0))
@@ -772,7 +779,7 @@ def test_exportAndImport(start, tmp_path):
 	tabTo("Import scheme")
 	print("  import:", press(session, "space", wait=1.0))
 	print("  read:", file(package))
-	closed("Import scheme")
+	closed("Active scheme")
 	tabTo("OK")
 	print("  OK:", press(session, "Return", wait=1.0))
 	folders = sorted(path.name for path in (session.settings / "ClassicSpeech" / "Schemes").iterdir())
