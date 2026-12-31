@@ -158,7 +158,7 @@ class SchemeItemsPanel(wx.Panel):
 		row.Add(self.showChoice, 0)
 		sizer.Add(row, 0, wx.EXPAND | wx.ALL, 4)
 		self.searchText.Bind(wx.EVT_TEXT, self.onSearchText)
-		self.showChoice.Bind(wx.EVT_CHOICE, lambda evt: self.rebuildTree())
+		self.showChoice.Bind(wx.EVT_CHOICE, lambda evt: linda.once_read(self.rebuildTree))
 
 	def _buildTree(self, sizer):
 		label = _("Document and web formatting &items:") if self.formattingOnly else _("Scheme &items:")
@@ -257,7 +257,7 @@ class SchemeItemsPanel(wx.Panel):
 		sizer.Add(box, 0, wx.EXPAND | wx.ALL, 4)
 
 		self.voiceCheckBox.Bind(wx.EVT_CHECKBOX, self.onVoiceToggled)
-		self.synthChoice.Bind(wx.EVT_CHOICE, self.onSynthChanged)
+		self.synthChoice.Bind(wx.EVT_CHOICE, lambda evt: linda.once_read(self.onSynthChanged, evt))
 		self.previewVoiceButton.Bind(wx.EVT_BUTTON, self.onPreviewVoice)
 		self.resetItemButton.Bind(wx.EVT_BUTTON, self.onResetItem)
 

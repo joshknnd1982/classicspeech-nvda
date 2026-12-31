@@ -522,6 +522,40 @@ def fit_contents(panel):
 	wx.CallAfter(make_room)
 
 
+#: What once_read has still to do, by the name of the method.
+_waiting = {}
+
+
+def once_read(work, *args):
+	"""Do ``work``, a slow method of a window that follows a new choice in one of its lists.
+
+	Linda reads her own windows as she reads every program, and a window that is busy cannot answer
+	her: the new choice would stay silent. So on Linux the work waits until she had time to read it.
+	"""
+	if not ACTIVE:
+		work(*args)
+		return
+	import wx
+
+	name = work.__qualname__
+
+	def do():
+		_waiting.pop(name, None)
+		if work.__self__:
+			work(*args)
+
+	if name in _waiting:
+		_waiting[name][0].Stop()
+	_waiting[name] = wx.CallLater(300, do), do
+
+
+def finish_waiting():
+	"""Do at once what still waits, before a window saves its settings."""
+	for timer, do in list(_waiting.values()):
+		timer.Stop()
+		do()
+
+
 @functools.cache
 def _choice_for_combo_box():
 	import wx

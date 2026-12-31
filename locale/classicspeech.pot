@@ -1994,7 +1994,7 @@ msgstr ""
 msgid "Speech Timing"
 msgstr ""
 
-#: _speech_core/settings/schemes_dialog.py:263 _speech_core/settings/schemes_dialog.py:280 _speech_core/settings/schemes_panel.py:484 _speech_core/settings/schemes_panel.py:625
+#: _speech_core/settings/schemes_dialog.py:263 _speech_core/settings/schemes_dialog.py:281 _speech_core/settings/schemes_panel.py:484 _speech_core/settings/schemes_panel.py:625
 msgid "Speech and Sound Schemes"
 msgstr ""
 
@@ -2242,7 +2242,7 @@ msgstr ""
 msgid "The scheme could not be imported. See the NVDA log for details."
 msgstr ""
 
-#: _speech_core/settings/schemes_dialog.py:279
+#: _speech_core/settings/schemes_dialog.py:280
 msgid "The schemes could not be saved. See the NVDA log for details."
 msgstr ""
 

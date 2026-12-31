@@ -144,6 +144,21 @@ def tab_to(session, words):
 	raise AssertionError(f"no {words}")
 
 
+def change(session, words, key="Down"):
+	"""Choose something else in the list with this name. The new choice must be said."""
+	tab_to(session, words)
+	before = control(session)["value"]
+	mark = session.mark()
+	said = press(session, key, wait=0.8, patience=3.0)
+	here = control(session)
+	deadline = time.monotonic() + 10
+	while tight(here["value"] or "") not in tight(said) and time.monotonic() < deadline:
+		said = session.quiet(mark, 0.5)
+	print(f"  {words} from {before} to {here['value']}: {said}")
+	assert here["value"] and here["value"] != before and tight(here["value"]) in tight(said), (here, said, session.log[-6000:])
+	return here["value"]
+
+
 def pages(session, name):
 	"""Every category of a window with a list of categories, and every control of each."""
 	count = session.run("from linuxPlatform import ownGui\nresult = ownGui.focusedListCtrl().GetItemCount()")
@@ -805,16 +820,33 @@ def test_previews(start, tmp_path):
 	scheme(session, {"role.BUTTON": {
 		"sound": tone(tmp_path / "bell.wav", 500), "soundOnly": False,
 		"voice": {"enabled": True, "engine": "", "bySynth": {"espeak": {"baseline": {}, "overrides": {"pitch": 90}}}}}})
+	inside(session, """
+one = store.SchemeStore()
+usual = one.active_scheme
+one.add_scheme("Quiet")
+one.set_active_scheme(usual)
+one.apply()
+one.mark_applied()
+""")
 	choose(session, "Preferences", "ClassicSpeech", "Voice Profiles")
 	tab_to(session, "Preview selected profile")
 	said = press(session, "space", until="This is a preview of the selected")
 	print("  a voice profile:", said)
+	for words in ("Voice:", "Variant:"):
+		change(session, words)
 	press(session, "Escape")
 	choose(session, "Preferences", "ClassicSpeech", "Speech and Sound Schemes")
-	tab_to(session, "List:")
-	said = press(session, "Down", until="Only items with a sound or voice")
-	print("  the list:", said)
-	assert "only items with a sound or voice" in plain(" ".join(said)), said
+	assert change(session, "Active scheme:") == "Quiet"
+	press(session, "Up")
+	slow = inside(session, """
+import time, wx
+dialog = next(window for window in wx.GetTopLevelWindows() if type(window).__name__ == "SpeechSoundSchemesDialog")
+start = time.monotonic()
+dialog.itemsPanel.rebuildTree()
+result = time.monotonic() - start
+""")
+	print(f"  the tree is made again in {slow:.2f} s")
+	change(session, "List:")
 	tab_to(session, "Scheme items")
 	assert plain(control(session)["name"]).startswith("button"), control(session)
 	tab_to(session, "Play sound")
@@ -828,6 +860,13 @@ def test_previews(start, tmp_path):
 	spoken = [one for one in session.records(mark) if one["kind"] == "speech"]
 	print("  Speak a voice preview:", [(one["parts"], one["pitch"]) for one in spoken])
 	assert any(one["pitch"] == 90 or {"pitch": 90} in one["parts"] for one in spoken), spoken
+	# The first step down asks for the other synthesizers, and the list then begins with the active one again.
+	tab_to(session, "Synthesizer:")
+	said = press(session, "Down", wait=1.5, patience=5.0)
+	print("  Synthesizer:", said, control(session)["value"])
+	assert "other synthesizers" in plain(" ".join(said)), said
+	for words in ("Synthesizer:", "Voice:"):
+		change(session, words)
 	press(session, "Escape", wait=1.0)
 	# The commands that come without a key, with one given to them as Linda's Input Gestures window does it.
 	inside(session, """

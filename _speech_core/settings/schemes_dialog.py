@@ -148,7 +148,7 @@ class SpeechSoundSchemesDialog(wx.Dialog):
 		names = self.store.scheme_names
 		if 0 <= index < len(names):
 			self.store.set_active_scheme(names[index])
-			self.itemsPanel.rebuildTree()
+			linda.once_read(self.itemsPanel.rebuildTree)
 			self._markDirty()
 
 	def _askSchemeName(self, title, default=""):
@@ -266,6 +266,7 @@ class SpeechSoundSchemesDialog(wx.Dialog):
 
 	# -- transaction -----------------------------------------------------------
 	def onApply(self, event=None):
+		linda.finish_waiting()
 		try:
 			self.store.apply()
 			self.store.mark_applied()
