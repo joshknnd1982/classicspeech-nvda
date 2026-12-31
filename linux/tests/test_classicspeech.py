@@ -383,6 +383,14 @@ def test_schemesWindow(start):
 			break
 	print("    Space:", press(session, "space", wait=0.8))
 	walk(session)
+	squeezed = inside(session, """
+import wx
+dialog = next(window for window in wx.GetTopLevelWindows() if type(window).__name__ == "SpeechSoundSchemesDialog")
+result = [
+	[type(one).__name__, one.GetName(), list(one.GetSize()), list(one.GetBestSize())]
+	for one in dialog.itemsPanel.voicePanel.GetChildren() if one.IsShown() and one.GetSize().height < one.GetBestSize().height]
+""")
+	assert not squeezed, f"controls without the room they need on the screen: {squeezed}"
 	press(session, "Escape")
 	session.end(allowed=NAMELESS_STATES)
 

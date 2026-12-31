@@ -499,10 +499,27 @@ def describe_panel(panel, title, description):
 		_log().debugWarning("ClassicSpeech: describing a settings page failed", exc_info=True)
 
 
-def hide_when_empty(panel):
-	"""Show a panel only while something is in it: wx on Linux stops at an empty one with Tab."""
-	if ACTIVE:
-		panel.Show(bool(panel.GetChildren()))
+def fit_contents(panel):
+	"""Show a panel whose controls have changed only while it has some, and give them their room.
+
+	wx on Linux stops at an empty panel with Tab, and GTK's sliders are too high for the room there was.
+	"""
+	if not ACTIVE:
+		return
+	import wx
+
+	def make_room():
+		window = panel
+		while window and not window.IsTopLevel():
+			window.InvalidateBestSize()
+			if isinstance(window, wx.ScrolledWindow):
+				window.FitInside()
+				window.Layout()
+				return
+			window = window.GetParent()
+
+	panel.Show(bool(panel.GetChildren()))
+	wx.CallAfter(make_room)
 
 
 @functools.cache
