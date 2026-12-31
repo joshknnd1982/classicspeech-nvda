@@ -135,6 +135,15 @@ def walk(session, *, limit=90):
 	return stops
 
 
+def tab_to(session, words):
+	"""Tab until these words are said."""
+	for _count in range(60):
+		said = press(session, "Tab", wait=0.25)
+		if plain(words) in plain(" ".join(said)):
+			return
+	raise AssertionError(f"no {words}")
+
+
 def pages(session, name):
 	"""Every category of a window with a list of categories, and every control of each."""
 	count = session.run("from linuxPlatform import ownGui\nresult = ownGui.focusedListCtrl().GetItemCount()")
@@ -754,18 +763,78 @@ def test_schemesOnAPage(start, tmp_path):
 	session.end()
 
 
+def test_messagesWithPriority(start):
+	"""A message of ClassicSpeech in the middle of long speech, without and with priority over Linda's."""
+	session = start(replace={"synth =": "synth = espeak"})
+	for priority in (False, True):
+		inside(session, f"config.conf['classicSpeech']['prioritizeMessages'] = {priority}")
+		mark = session.mark()
+		inside(session, """
+import ui
+for number in range(1, 5):
+	ui.message(f"Text number {number} is long enough to take a while until it has been read to its end.")
+""")
+		time.sleep(1)
+		inside(session, "from globalPlugins._speech_core.message_priority import speak_message\nspeak_message('The page is here')")
+		session.heard(*(("The page is here", "number 4") if priority else ("number 4", "The page is here")), since=mark, timeout=60)
+		said = session.quiet(mark, 1.5)
+		print(f"  priority {priority}:", *said, sep="\n    ")
+		assert not priority or "the page is here" in plain(" ".join(said[:2])), said
+		# Linda stops speech by herself, as when another window comes. With priority the message is said to its end first.
+		mark = session.mark()
+		inside(session, """
+import speech, ui
+from globalPlugins._speech_core.message_priority import speak_message
+speak_message("Garden page. Two buttons, two landmarks, four form fields, three headings, three links and one table.")
+speech.cancelSpeech()
+ui.message("Afterwards")
+""")
+		session.heard("Afterwards", since=mark, timeout=60)
+		times = {
+			word: one["t"] for one in session.records(mark) if one["kind"] == "speech"
+			for word in " ".join(part for part in one["parts"] if isinstance(part, str)).split()[:1]}
+		waited = times["Afterwards"] - times.get("Garden", times["Afterwards"])
+		print(f"    stopped by Linda: the next words came {waited:.1f} s after the message began")
+		assert (waited > 2) == priority, times
+	session.end()
+
+
+def test_previews(start, tmp_path):
+	"""The buttons that let a person hear a voice or a sound in the settings."""
+	session = start(replace={"synth =": "synth = espeak"})
+	scheme(session, {"role.BUTTON": {
+		"sound": tone(tmp_path / "bell.wav", 500), "soundOnly": False,
+		"voice": {"enabled": True, "engine": "", "bySynth": {"espeak": {"baseline": {}, "overrides": {"pitch": 90}}}}}})
+	choose(session, "Preferences", "ClassicSpeech", "Voice Profiles")
+	tab_to(session, "Preview selected profile")
+	said = press(session, "space", until="This is a preview of the selected")
+	print("  a voice profile:", said)
+	press(session, "Escape")
+	choose(session, "Preferences", "ClassicSpeech", "Speech and Sound Schemes")
+	tab_to(session, "List:")
+	print("  the list:", press(session, "End", wait=1.0))
+	tab_to(session, "Scheme items")
+	assert plain(control(session)["name"]).startswith("button"), control(session)
+	tab_to(session, "Play sound")
+	mark = session.mark()
+	press(session, "space", wait=1.0)
+	print("  Play sound:", session.soundFiles(mark))
+	assert any(path.endswith("bell.wav") for path in session.soundFiles(mark)), session.records(mark)
+	tab_to(session, "Speak a voice preview")
+	mark = session.mark()
+	press(session, "space", wait=2.0, patience=5)
+	spoken = [one for one in session.records(mark) if one["kind"] == "speech"]
+	print("  Speak a voice preview:", [(one["parts"], one["pitch"]) for one in spoken])
+	assert any(one["pitch"] == 90 or {"pitch": 90} in one["parts"] for one in spoken), spoken
+	press(session, "Escape")
+	session.end(allowed=NAMELESS_STATES)
+
+
 def test_exportAndImport(start, tmp_path):
 	session = start(replace={"synth =": "synth = espeak"})
 	scheme(session, {"role.BUTTON": {"sound": tone(tmp_path / "bell.wav", 500), "soundOnly": False}})
 	package, voices = tmp_path / "Garden.classicspeech-scheme", tmp_path / "Mine.classicspeech-voices"
 	choose(session, "Preferences", "ClassicSpeech", "Speech and Sound Schemes")
-
-	def tabTo(words):
-		for _count in range(60):
-			said = press(session, "Tab", wait=0.25)
-			if plain(words) in plain(" ".join(said)):
-				return
-		raise AssertionError(f"no {words}")
 
 	def file(path):
 		time.sleep(1)
@@ -779,27 +848,27 @@ def test_exportAndImport(start, tmp_path):
 		print("  closed:", press(session, "Return", wait=0.8, until=words))
 		here = control(session)
 		assert plain(here["name"]).startswith(plain(words)), here
-	tabTo("Export scheme")
+	tab_to(session, "Export scheme")
 	print("  export:", press(session, "space", wait=1.0))
 	print("  saved:", file(package))
 	assert package.exists()
 	closed("Export scheme")
-	tabTo("Import scheme")
+	tab_to(session, "Import scheme")
 	print("  import:", press(session, "space", wait=1.0))
 	print("  read:", file(package))
 	closed("Active scheme")
-	tabTo("OK")
+	tab_to(session, "OK")
 	print("  OK:", press(session, "Return", wait=1.0))
 	folders = sorted(path.name for path in (session.settings / "ClassicSpeech" / "Schemes").iterdir())
 	assert folders == ["Default", "Default 2"], folders
 	assert (session.settings / "ClassicSpeech" / "Schemes" / "Default 2" / "Sounds" / "bell.wav").exists()
 	choose(session, "Preferences", "ClassicSpeech", "Voice Profiles")
-	tabTo("Export voice profiles")
+	tab_to(session, "Export voice profiles")
 	print("  export:", press(session, "space", wait=1.0))
 	print("  saved:", file(voices))
 	closed("Export voice profiles")
 	assert json.loads(voices.read_text(encoding="utf-8"))["format"] == "ClassicSpeech voice profiles"
-	tabTo("Import voice profiles")
+	tab_to(session, "Import voice profiles")
 	print("  import:", press(session, "space", wait=1.0))
 	print("  read:", file(voices))
 	closed("Import voice profiles")
