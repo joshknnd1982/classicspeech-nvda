@@ -569,12 +569,6 @@ class SchemeItemsPanel(wx.Panel):
 		voice["enabled"] = True
 		self.store.set_item(item_id, settings)
 		if setting_id in ("voice", "variant") and self._voiceControls is not None:
-			linda.once_read(self._refreshAfterVoice, item_id, record, setting_id)
-		else:
-			self._changed(item_id)
-
-	def _refreshAfterVoice(self, item_id, record, setting_id):
-		if self._voiceControls is not None:
 			self._voiceControls.snapshot = voice_record_snapshot(record)
 			self._voiceControls.refresh_snapshot_values(skip_setting_id=setting_id)
 		self._changed(item_id)

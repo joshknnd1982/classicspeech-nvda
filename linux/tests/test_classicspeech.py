@@ -41,6 +41,9 @@ result = {
 	"description": focus.description, "kind": type(window).__name__, "given": given(window), "id": window.GetId() if window else None,
 	"window": wx.GetTopLevelParent(window).GetTitle() if window else None,
 }
+# Linda keeps what was read until her next pass ends. A value read here would hide its change in that pass.
+import baseObject
+baseObject.AutoPropertyObject.invalidateCaches()
 """
 
 
@@ -913,30 +916,41 @@ def test_everyListSaysItsNewChoice(start, name):
 def test_whyAChoiceStaysSilent(start):
 	"""For now: what Linda is told when the rest of the window changes at once, and when it waits."""
 	session = start(replace={"synth =": "synth = espeak"})
+	scheme(session, {"role.BUTTON": {"voice": {"enabled": True, "engine": "", "bySynth": {"espeak": {"baseline": {}, "overrides": {"pitch": 90}}}}}})
 	inside(session, """
+one = store.SchemeStore()
+usual = one.active_scheme
+one.add_scheme("Quiet")
+one.set_active_scheme(usual)
+one.apply()
+one.mark_applied()
+import api
 from linuxPlatform.atspi import handler
 real = handler._coalesced
 handler.told = []
 def seen(events):
 	kept = real(events)
 	if kept:
-		handler.told.append([(event[0], event[1].key[1], handler.client().isHung(event[1].busName)) for event in kept])
+		key = api.getFocusObject().node.key
+		handler.told.append([(event[0], event[1].key == key, handler.client().isHung(event[1].busName)) for event in kept])
 	return kept
 handler._coalesced = seen
 linda.reallyOnceRead = linda.once_read
 """)
-	choose(session, "Preferences", "ClassicSpeech", "Voice Profiles")
-	tab_to(session, "Voice:")
-	for way in ("at once", "a moment later", "at once", "a moment later"):
-		inside(session, "linda.once_read = " + ("lambda work, *args: work(*args)" if way == "at once" else "linda.reallyOnceRead"))
-		inside(session, "from linuxPlatform.atspi import handler\nhandler.told.clear()")
-		print(f"  the rest {way}")
-		new_choice(session, silent=True)
-		for told in inside(session, "from linuxPlatform.atspi import handler\nresult = handler.told"):
-			names = [index for index, one in enumerate(told) if one[0] == "object:property-change:accessible-name"]
-			print(f"    a pass with {len(told)} events, names changed at {names}, hung: {any(one[2] for one in told)}")
-			for kind in sorted({one[0] for one in told}):
-				print(f"      {sum(one[0] == kind for one in told)} {kind}")
+	choose(session, "Preferences", "ClassicSpeech", "Speech and Sound Schemes")
+	for words in ("Active scheme:", "List:", "Synthesizer:"):
+		tab_to(session, words)
+		if words == "Synthesizer:":
+			print("  the other synthesizers:", press(session, "Down", wait=2.0, patience=5.0))
+		for way, key in (("at once", "Down"), ("a moment later", "Up"), ("a moment later", "Down"), ("at once", "Up")):
+			inside(session, "linda.once_read = " + ("lambda work, *args: work(*args)" if way == "at once" else "linda.reallyOnceRead"))
+			inside(session, "from linuxPlatform.atspi import handler\nhandler.told.clear()")
+			print(f"  the rest {way}")
+			new_choice(session, key, silent=True)
+			for told in inside(session, "from linuxPlatform.atspi import handler\nresult = handler.told"):
+				mine = [index for index, one in enumerate(told) if one[1] and one[0] == "object:property-change:accessible-name"]
+				print(f"    a pass with {len(told)} events, the list's own at {mine}, hung: {any(one[2] for one in told)}")
+				print("     ", ", ".join(f"{sum(one[0] == kind for one in told)} {kind}" for kind in sorted({one[0] for one in told})))
 	press(session, "Escape")
 	session.end(allowed=NAMELESS_STATES)
 

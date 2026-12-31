@@ -214,7 +214,7 @@ msgstr ""
 msgid "Add font &name..."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:754
+#: _speech_core/settings/schemes_panel.py:748
 msgid "Add font name"
 msgstr ""
 
@@ -222,11 +222,11 @@ msgstr ""
 msgid "Add font si&ze..."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:755
+#: _speech_core/settings/schemes_panel.py:749
 msgid "Add font size"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:756
+#: _speech_core/settings/schemes_panel.py:750
 msgid "Add style name"
 msgstr ""
 
@@ -238,7 +238,7 @@ msgstr ""
 msgid "Add window &class..."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:757
+#: _speech_core/settings/schemes_panel.py:751
 msgid "Add window class"
 msgstr ""
 
@@ -490,7 +490,7 @@ msgstr ""
 msgid "Checks for ClassicSpeech updates"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:604
+#: _speech_core/settings/schemes_panel.py:598
 msgid "Choose a sound for {item}"
 msgstr ""
 
@@ -562,7 +562,7 @@ msgstr ""
 msgid "ClassicSpeech update"
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:388 _speech_core/settings/voice_profiles_dialog.py:403
+#: _speech_core/settings/voice_profiles_dialog.py:383 _speech_core/settings/voice_profiles_dialog.py:398
 msgid "ClassicSpeech voice profiles"
 msgstr ""
 
@@ -826,7 +826,7 @@ msgstr ""
 msgid "Export scheme"
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:382
+#: _speech_core/settings/voice_profiles_dialog.py:377
 msgid "Export voice profiles"
 msgstr ""
 
@@ -834,7 +834,7 @@ msgstr ""
 msgid "Exported the scheme {name} to {path}."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:398
+#: _speech_core/settings/voice_profiles_dialog.py:393
 msgid "Exported voice profiles to {path}."
 msgstr ""
 
@@ -878,7 +878,7 @@ msgstr ""
 msgid "Font name changes (any font)"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:754
+#: _speech_core/settings/schemes_panel.py:748
 msgid "Font name to add:"
 msgstr ""
 
@@ -886,7 +886,7 @@ msgstr ""
 msgid "Font size changes (any size)"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:755
+#: _speech_core/settings/schemes_panel.py:749
 msgid "Font size in points to add (for example 13 or 10.5):"
 msgstr ""
 
@@ -1046,7 +1046,7 @@ msgstr ""
 msgid "Import scheme..."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:402
+#: _speech_core/settings/voice_profiles_dialog.py:397
 msgid "Import voice profiles"
 msgstr ""
 
@@ -1054,7 +1054,7 @@ msgstr ""
 msgid "Imported the scheme {name}. It is now the active scheme. Press OK or Apply to keep it."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:419
+#: _speech_core/settings/voice_profiles_dialog.py:414
 msgid "Imported voice profiles for {synthesizers}. Press OK or Apply to keep them."
 msgstr ""
 
@@ -1622,7 +1622,7 @@ msgstr ""
 msgid "Position announcements:"
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:125 _speech_core/settings/voice_profiles_dialog.py:343
+#: _speech_core/settings/voice_profiles_dialog.py:125 _speech_core/settings/voice_profiles_dialog.py:338
 msgid "Pre&view selected profile"
 msgstr ""
 
@@ -1638,11 +1638,11 @@ msgstr ""
 msgid "Preview text:"
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:345
+#: _speech_core/settings/voice_profiles_dialog.py:340
 msgid "Previewing selected profile."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:343
+#: _speech_core/settings/voice_profiles_dialog.py:338
 msgid "Previewing selected profile..."
 msgstr ""
 
@@ -1698,7 +1698,7 @@ msgstr ""
 msgid "Remove adde&d entry"
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:357
+#: _speech_core/settings/voice_profiles_dialog.py:352
 msgid "Remove every saved ClassicSpeech Voice Profile override for the active synthesizer? NVDA's native Voice Settings will be used until you save a new profile."
 msgstr ""
 
@@ -1782,7 +1782,7 @@ msgstr ""
 msgid "Reset Tokens to Defaults Now"
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:127 _speech_core/settings/voice_profiles_dialog.py:128 _speech_core/settings/voice_profiles_dialog.py:359
+#: _speech_core/settings/voice_profiles_dialog.py:127 _speech_core/settings/voice_profiles_dialog.py:128 _speech_core/settings/voice_profiles_dialog.py:354
 msgid "Reset all Voice Profile overrides"
 msgstr ""
 
@@ -1994,7 +1994,7 @@ msgstr ""
 msgid "Speech Timing"
 msgstr ""
 
-#: _speech_core/settings/schemes_dialog.py:263 _speech_core/settings/schemes_dialog.py:281 _speech_core/settings/schemes_panel.py:485 _speech_core/settings/schemes_panel.py:632
+#: _speech_core/settings/schemes_dialog.py:263 _speech_core/settings/schemes_dialog.py:281 _speech_core/settings/schemes_panel.py:485 _speech_core/settings/schemes_panel.py:626
 msgid "Speech and Sound Schemes"
 msgstr ""
 
@@ -2102,7 +2102,7 @@ msgstr ""
 msgid "Style changes (any style)"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:756
+#: _speech_core/settings/schemes_panel.py:750
 msgid "Style name to add, as NVDA reports it (for example Heading 1 or Quote):"
 msgstr ""
 
@@ -2218,7 +2218,7 @@ msgstr ""
 msgid "The downloaded file does not match its checksum, so it was deleted."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:423
+#: _speech_core/settings/voice_profiles_dialog.py:418
 msgid "The file has no voice profiles for your current synthesizer. They are used when you switch to one of those synthesizers."
 msgstr ""
 
@@ -2250,7 +2250,7 @@ msgstr ""
 msgid "The schemes folder could not be opened. It is {path}."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:631
+#: _speech_core/settings/schemes_panel.py:625
 msgid "The sound file could not be found:\n{path}"
 msgstr ""
 
@@ -2258,11 +2258,11 @@ msgstr ""
 msgid "The token editor is global. Use it to rename or mute individual role and state labels for all verbosity profiles.\nUse Control+Up and Control+Down to reorder the spoken token sequence.\nSpace: mute or unmute. F2: rename. Delete: clear rename. Shift+F10: menu."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:396
+#: _speech_core/settings/voice_profiles_dialog.py:391
 msgid "The voice profiles could not be exported. See the NVDA log for details."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:413
+#: _speech_core/settings/voice_profiles_dialog.py:408
 msgid "The voice profiles could not be imported. See the NVDA log for details."
 msgstr ""
 
@@ -2270,7 +2270,7 @@ msgstr ""
 msgid "There are no ClassicSpeech releases on GitHub yet."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:385
+#: _speech_core/settings/voice_profiles_dialog.py:380
 msgid "There are no voice profiles to export."
 msgstr ""
 
@@ -2286,7 +2286,7 @@ msgstr ""
 msgid "This file is not a ClassicSpeech scheme package."
 msgstr ""
 
-#: _speech_core/settings/voice_profiles_dialog.py:409
+#: _speech_core/settings/voice_profiles_dialog.py:404
 msgid "This file is not a ClassicSpeech voice profiles file, or it has no voice profiles."
 msgstr ""
 
@@ -2390,7 +2390,7 @@ msgstr ""
 msgid "Voice profiles"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:606
+#: _speech_core/settings/schemes_panel.py:600
 msgid "Wave files (*.wav)|*.wav"
 msgstr ""
 
@@ -2482,7 +2482,7 @@ msgstr ""
 msgid "Which shortcuts to speak"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:757
+#: _speech_core/settings/schemes_panel.py:751
 msgid "Window class name to add:"
 msgstr ""
 
