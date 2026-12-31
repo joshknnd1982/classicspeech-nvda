@@ -658,6 +658,9 @@ class WebBrowseSettingsDialog(SettingsDialogTransactionMixin, wx.Dialog):
 			set_custom_messages(edgeEditor.getCustomMessages())
 
 	def onCategoryChanged(self, evt):
+		if linda.ACTIVE and not self:
+			# GTK moves the focus in the list once more while the window goes away.
+			return
 		self._showPanelByIndex(evt.GetIndex())
 
 	def onPageSummaryChanged(self, evt=None):

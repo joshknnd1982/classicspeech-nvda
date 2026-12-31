@@ -393,7 +393,7 @@ def pointer_position():
 
 #: The names wx gives controls nobody named.
 _WX_NAMES = frozenset({
-	"", "choice", "comboBox", "listBox", "listCtrl", "slider", "spinCtrl", "text", "treeCtrl", "wxSpinCtrl",
+	"", "choice", "comboBox", "labelStr", "listBox", "listCtrl", "slider", "spinCtrl", "text", "treeCtrl", "wxSpinCtrl",
 })
 
 

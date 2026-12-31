@@ -61,8 +61,8 @@ NG and OpenEVV. A voice for another synthesizer is kept in the file, and is not 
 
 - **Default button.** ClassicSpeech asks the program itself. Programs made with GTK 3 and Qt tell it, and so do web forms.
   Programs made with GTK 4, such as many of the GNOME desktop, never tell it. Then ClassicSpeech looks at the colours of the
-  buttons on the screen, and says "by appearance". That works in an X11 session, such as Sona's MATE desktop, and on KDE. Other
-  Wayland desktops do not let it look.
+  buttons on the screen, and says "by appearance". That was tested in an X11 session, such as Sona's MATE desktop. It is made for
+  KDE too, but was not tested there. Other Wayland desktops do not let it look.
 - **Window class.** On Linux this is the name the desktop knows a program by, such as firefox. All windows of a program have the
   same one.
 - **Microsoft Edge.** Edge for Linux sends the words of its notifications without their kind. Only "Page loading" can be told

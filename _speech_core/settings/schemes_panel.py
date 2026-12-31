@@ -361,6 +361,9 @@ class SchemeItemsPanel(wx.Panel):
 		self._searchTimer = wx.CallLater(300, self.rebuildTree)
 
 	def onTreeSelection(self, event):
+		if linda.ACTIVE:
+			# Linda learns of a move in a tree from this event, once every handler has let it go on.
+			event.Skip()
 		# Selection events also arrive while the tree is rebuilt or destroyed.
 		if self._rebuilding:
 			return

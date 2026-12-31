@@ -223,6 +223,9 @@ class VoiceProfilesDialog(wx.Dialog):
 		linda.name_controls(self)
 
 	def onProfileChanged(self, event):
+		if linda.ACTIVE and not self:
+			# GTK moves the focus in the list once more while the window goes away.
+			return
 		if self._preview_is_active():
 			return
 		index = event.GetIndex()

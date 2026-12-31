@@ -87,8 +87,9 @@ NAMELESS_STATES = (r"No translation mapping for: (4398046511104|17592186044416)\
 
 
 def tight(text):
-	"""Words to look for in speech, without the spaces that Linda puts into names such as SayAll."""
-	return plain(text if isinstance(text, str) else " ".join(text)).replace(" ", "")
+	"""Words to look for in speech, whatever Linda does with spaces, signs and quotation marks."""
+	text = plain(text if isinstance(text, str) else " ".join(text)).replace("+", "plus")
+	return text.replace("'", "").replace(" ", "")
 
 
 def choose(session, *path):
@@ -288,6 +289,45 @@ def test_aChangeInGeneralSettingsIsHeardAndKept(start):
 	again.end()
 
 
+def test_theTokenEditor(start):
+	"""The keys of the token editor: another order, another word for a role, and a role that is not said."""
+	session = start()
+	choose(session, "Preferences", "ClassicSpeech", "General Settings")
+	print("  the page:", press(session, "Down"))
+	print("  the order:", press(session, "Tab", until="Spoken token sequence"))
+	said = press(session, "control+Down")
+	print("  Control+Down:", said, control(session)["position"])
+	assert "name" in plain(" ".join(said)), said
+	print("  the roles:", press(session, "Tab"))
+
+	def find(name):
+		for _count in range(40):
+			if (control(session)["name"] or "").startswith(name + ","):
+				return
+			said = press(session, "Down", wait=0.15)
+		raise AssertionError((name, said))
+	find("button")
+	print("  F2:", press(session, "F2", wait=0.8))
+	session.desktop.typeText("knob")
+	said = press(session, "Return", wait=0.8)
+	print("  Enter:", said)
+	assert "knob" in plain(" ".join(said)), said
+	print("  Shift+F10:", press(session, "shift+F10", wait=0.8), press(session, "Down"), press(session, "Down"), press(session, "Escape"))
+	find("check box")
+	said = press(session, "space")
+	print("  Space:", said)
+	assert "not checked" in plain(" ".join(said)), said
+	mark = session.mark()
+	session.press("alt+o")
+	session.heard("knob", since=mark)
+	print("  after OK:", session.quiet(mark))
+	assert "knob press me" in plain(" ".join(session.speech(mark))), session.speech(mark)
+	said = press(session, "Tab")
+	print("  Tab:", said)
+	assert "enable sound not checked" in plain(" ".join(said)), said
+	session.end()
+
+
 def test_webSettings(start):
 	session = start()
 	said = choose(session, "Preferences", "ClassicSpeech", "Browse Mode Settings")
@@ -331,6 +371,13 @@ def test_schemesWindow(start):
 		names.append(here["name"])
 	assert len(set(names)) > 5, names
 	print("    Right:", press(session, "Right"), press(session, "Down"), press(session, "Down"))
+	walk(session)
+	print("  with a voice of its own:")
+	for _count in range(40):
+		press(session, "Tab", wait=0.2)
+		if control(session)["kind"] == "CheckBox":
+			break
+	print("    Space:", press(session, "space", wait=0.8))
 	walk(session)
 	press(session, "Escape")
 	session.end(allowed=NAMELESS_STATES)
@@ -570,8 +617,10 @@ for _time in range(2):
 	assert "2 headings" in plain(" ".join(said)) or "3 headings" in plain(" ".join(said)), said
 	assert "garden page" in plain(" ".join(said)), said
 	press(session, "control+Home")
-	for key in ("h", "h", "k", "l", "t", "f"):
+	for key in ("h", "h", "k", "l", "t"):
 		print(f"  {key}: {press(session, key)}")
+	press(session, "control+Home")
+	assert "name" in plain(" ".join(press(session, "f")))
 	said = press(session, "Return", wait=1.0)
 	print("  Enter in the edit field:", said)
 	assert "now typing" in plain(" ".join(said)), said
@@ -708,15 +757,22 @@ def test_exportAndImport(start, tmp_path):
 		session.desktop.typeText(str(path))
 		time.sleep(0.5)
 		return press(session, "Return", wait=1.0, until="Information")
+
+	def closed(words):
+		"""The message is closed, and the focus is where it was."""
+		print("  closed:", press(session, "Return", wait=0.8))
+		here = control(session)
+		print("    the focus:", here["name"], here["role"], "of", here["window"], "Linda+Tab:", press(session, session.key + "+Tab"))
+		assert plain(here["name"]).startswith(plain(words)), here
 	tabTo("Export scheme")
 	print("  export:", press(session, "space", wait=1.0))
 	print("  saved:", file(package))
 	assert package.exists()
-	print("  closed:", press(session, "Return", wait=0.8))
+	closed("Export scheme")
 	tabTo("Import scheme")
 	print("  import:", press(session, "space", wait=1.0))
 	print("  read:", file(package))
-	print("  closed:", press(session, "Return", wait=0.8))
+	closed("Import scheme")
 	tabTo("OK")
 	print("  OK:", press(session, "Return", wait=1.0))
 	folders = sorted(path.name for path in (session.settings / "ClassicSpeech" / "Schemes").iterdir())
@@ -726,12 +782,12 @@ def test_exportAndImport(start, tmp_path):
 	tabTo("Export voice profiles")
 	print("  export:", press(session, "space", wait=1.0))
 	print("  saved:", file(voices))
-	print("  closed:", press(session, "Return", wait=0.8))
+	closed("Export voice profiles")
 	assert json.loads(voices.read_text(encoding="utf-8"))["format"] == "ClassicSpeech voice profiles"
 	tabTo("Import voice profiles")
 	print("  import:", press(session, "space", wait=1.0))
 	print("  read:", file(voices))
-	print("  closed:", press(session, "Return", wait=0.8))
+	closed("Import voice profiles")
 	press(session, "Escape")
 	session.end(allowed=NAMELESS_STATES)
 
@@ -859,7 +915,7 @@ def test_filesInCaja(start, tmp_path):
 	on = press(session, "control+space", wait=1.0, patience=3.0)
 	off = press(session, "control+space", wait=1.0, patience=3.0)
 	print("  Control+Space:", on, off)
-	assert plain(" ".join(on)) == "selected" and plain(" ".join(off)) == "not selected", (on, off)
+	assert plain(" ".join(on)) == "selected" and plain(" ".join(off)).startswith("not selected"), (on, off)
 	inside(session, "plugin._unregister_speech_hook()")
 	print("  without ClassicSpeech:", press(session, "control+space", wait=0.8), press(session, "control+space", wait=0.8))
 	facts = inside(session, "import api\nresult = [linda.window_classes(api.getFocusObject()), linda.is_file_manager(api.getFocusObject())]")

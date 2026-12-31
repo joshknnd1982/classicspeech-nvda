@@ -142,7 +142,7 @@ jobs:
       max-parallel: 4
       matrix:
         tests:
-          - loadsWithItsCommands or userGuide or generalSettings or aChangeInGeneral or schemesFolder
+          - loadsWithItsCommands or userGuide or generalSettings or aChangeInGeneral or schemesFolder or theTokenEditor
           - webSettings or voiceProfilesWindow or schemesWindow or theUpdateOffer or inSpanish
           - verbosityInAProgram or positionsAndMenus or defaultButton or currentObject
           - numbersDates or pageSummary or verbosityOnAPage or schemesOnAPage or edgeNotifications or filesInCaja

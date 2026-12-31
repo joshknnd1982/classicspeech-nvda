@@ -403,6 +403,9 @@ class ClassicSpeechDialog(SettingsDialogTransactionMixin, wx.Dialog):
 		return index if index != -1 else 0
 
 	def onCategoryChanged(self, evt):
+		if linda.ACTIVE and not self:
+			# GTK moves the focus in the list once more while the window goes away.
+			return
 		self._showPanelByIndex(evt.GetIndex())
 
 	def onResetCurrentProfile(self, evt):

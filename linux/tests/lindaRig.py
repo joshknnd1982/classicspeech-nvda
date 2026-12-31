@@ -25,6 +25,11 @@ from keySession import Keyboard
 
 ADDON = Path(os.environ["ADDON"])
 
+#: The rig lets this pass for text fields. A button of a page that is shown before it has its size says the same.
+harness.ALLOWED_STANDARD_ERROR += (re.compile(
+	r"\n?\([^()\n:]+:\d+\): Gtk-WARNING \*\*: [\d:.]+: Negative content (?:width|height) -?\d+ "
+	r"\(allocation \d+, extents \d+x\d+\) while allocating gadget \(node button, owner Gtk\w*Button\)\n"),)
+
 WITNESS = '''
 import glob
 import json
