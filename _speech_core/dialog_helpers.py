@@ -441,6 +441,8 @@ def _wx_top_level_for(obj):
 
 		if not wx.IsMainThread():
 			return None
+		if linda.ACTIVE:
+			return linda.wx_window_of(obj)
 		focusWin = wx.Window.FindFocus()
 		if not focusWin:
 			return None
@@ -448,8 +450,6 @@ def _wx_top_level_for(obj):
 		if not top or not isinstance(top, wx.TopLevelWindow):
 			return None
 		# A native message box NVDA shows is not wx; its owner frame must not answer for it.
-		if linda.ACTIVE:
-			return top if linda.is_in_wx_window(obj, top) else None
 		root = win32.root_window(_window_handle(obj))
 		if root and int(top.GetHandle()) != root:
 			return None
@@ -494,7 +494,11 @@ def _wx_default_item(top):
 			ok = None
 		if ok is not None and callable(getattr(ok, "GetLabel", None)):
 			return ok
-	return _wx_permanent_default_item(top)
+	item = _wx_permanent_default_item(top)
+	if item is None and linda.ACTIVE:
+		# Linda's own dialogs press this button for Enter when none is the default (linuxPlatform.ownGui).
+		return top.FindWindow(top.GetAffirmativeId())
+	return item
 
 
 def _wx_default_button(obj):

@@ -25,7 +25,9 @@ PAGE = "classicspeechGarden.html"
 #: Facts about the control that has the keyboard, in one of Linda's own windows, as Linda and as wx know it.
 CONTROL = """
 import api, controlTypes, wx
-focus, window = api.getFocusObject(), wx.Window.FindFocus()
+from linuxPlatform import ownGui
+# wx loses track of the focus once a menu has been open; Linda asks GTK.
+focus, window = api.getFocusObject(), ownGui._focusAndItsParent()[0]
 result = {
 	"name": focus.name, "role": focus.role.displayString, "value": focus.value,
 	"states": sorted(state.displayString for state in focus.states),
@@ -113,7 +115,7 @@ def walk(session, *, limit=90):
 
 def pages(session, name):
 	"""Every category of a window with a list of categories, and every control of each."""
-	count = session.run("import wx\nresult = wx.Window.FindFocus().GetItemCount()")
+	count = session.run("from linuxPlatform import ownGui\nresult = ownGui.focusedListCtrl().GetItemCount()")
 	print(f"  {name}: {count} categories")
 	press(session, "Home")
 	walked = {}
@@ -153,7 +155,13 @@ def inside(session, code, **options):
 
 
 def profile(session, name):
-	inside(session, f"profile_config._set_active_profile_name({name!r})\nprofile_config._apply_profile_live({name!r})")
+	"""Make a verbosity profile the active one, as the window does."""
+	inside(session, f"""
+profile_config._set_active_profile_name({name!r})
+profile_config._apply_profile_behavior_runtime(
+	profile_config._clone_profile_from_manager({name!r}), profile_config._get_profile_behavior({name!r}))
+profile_config._apply_profile_live({name!r})
+""")
 
 
 def scheme(session, items, enabled=True):
@@ -191,7 +199,8 @@ result = {"version": addon.manifest["version"], "hook": plugin._speechHookRegist
 		"nvda+tab", "e+nvda", "nvda+shift+u", "f11+shift", "f12+shift", "control+f11+shift", "control+f12+shift", "f12", "h+nvda+shift",
 	} <= set(facts["found"]), facts["found"].keys()
 	assert len(sum(facts["found"].values(), [])) == 18, facts["found"]
-	assert not facts["taken"], "Linda has these keys for something else"
+	# Its command for the current object takes the place of Linda's, as it does in NVDA.
+	assert set(facts["taken"]) == {"nvda+tab"} and [one[0] for one in facts["taken"]["nvda+tab"]] == ["System focus"], facts["taken"]
 	for line in session.log.splitlines():
 		if "ClassicSpeech" in line or "classicSpeech" in line:
 			print("  log:", line[:300])
@@ -346,11 +355,19 @@ def test_verbosityInAProgram(start):
 	def line(name, words):
 		return next((one for one in heard[name] if words in one), "")
 	assert "press me button" in line("Beginner", "press me")
-	assert "alt" in line("Beginner", "press me") and "alt" not in line("Intermediate", "press me")
 	assert "does nothing" in line("Beginner", "press me") and "does nothing" not in line("Intermediate", "press me")
 	assert "button" in line("Intermediate", "press me") and "button" not in line("Advanced", "press me")
 	assert "check box" in line("Intermediate", "enable sound") and "check box" not in line("Advanced", "enable sound")
 	assert "not checked" in line("Advanced", "enable sound")
+	assert "1 of 3" in line("Beginner", "fruit") and "1 of 3" not in line("Advanced", "fruit")
+	# Shortcut keys have a page of their own, for all profiles.
+	assert "alt plus p" in line("Advanced", "press me")
+	inside(session, "hotkeys_config._set_hotkey_mode('off')")
+	said = press(session, "Tab") + press(session, "shift+Tab")
+	while "press me" not in plain(" ".join(said)):
+		said = press(session, "shift+Tab")
+	print("  without shortcut keys:", said)
+	assert "alt" not in plain(" ".join(said)), said
 	session.end()
 
 
@@ -361,6 +378,7 @@ def test_positionsAndMenus(start):
 behavior = profile_config._get_profile_behavior("Beginner")
 behavior["positionMode"] = {mode!r}
 profile_config._save_profile_behavior("Beginner", behavior)
+profile_config._apply_profile_behavior_runtime(profile_config._clone_profile_from_manager("Beginner"), behavior)
 profile_config._apply_profile_live("Beginner")
 """)
 		print(f"  position {mode}:")
@@ -500,13 +518,16 @@ result = [numbers.get_number_processing_mode(), numbers.get_phone_number_process
 
 def test_pageSummaryPageReadyAndModes(start):
 	session = start()
+	# Twice, as the window does it: at a change and at OK. The first value that is ever
+	# written to such a part of the settings only makes the part.
 	inside(session, """
-summary_config.set_notify_when_page_ready(True)
-summary_config.set_page_ready_message("The page is here")
-summary_config.set_include_document_title(True)
-summary_config.set_page_load_summary_mode("afterReady")
-mode_indication_config.set_focus_mode_message("Now typing")
-mode_indication_config.set_browse_mode_message("Now reading")
+for _time in range(2):
+	summary_config.set_notify_when_page_ready(True)
+	summary_config.set_page_ready_message("The page is here")
+	summary_config.set_include_document_title(True)
+	summary_config.set_page_load_summary_mode("afterReady")
+	mode_indication_config.set_focus_mode_message("Now typing")
+	mode_indication_config.set_browse_mode_message("Now reading")
 """)
 	mark = session.mark()
 	startFirefox(session.desktop, PAGE)
@@ -536,7 +557,7 @@ def test_verbosityOnAPage(start):
 	for name in ("Beginner", "Advanced"):
 		profile(session, name)
 		press(session, "control+Home")
-		heard[name] = [press(session, key) for key in ("h", "k", "Down", "x", "b", "b", "Tab", "shift+Tab")]
+		heard[name] = [press(session, key) for key in ("h", "k", "Down", "x", "b", "b", "Tab", "Tab")]
 		print(f"  {name}:", *heard[name], sep="\n    ")
 		assert "heading" in plain(" ".join(heard[name][0])), heard[name][0]
 	session.press("control+Home")
@@ -549,7 +570,7 @@ def test_verbosityOnAPage(start):
 
 # Voices and sounds
 
-def test_voiceProfiles(start, tmp_path):
+def test_voicesForKindsOfSpeech(start, tmp_path):
 	session = start(replace={"synth =": "synth = espeak"}, more="speakTypedCharacters = 2\n")
 	inside(session, """
 import synthDriverHandler
@@ -579,6 +600,8 @@ one.mark_applied()
 		press(session, "Tab", wait=0.2)
 		if control(session)["role"] == "edit":
 			break
+	# So that the letter does not take the place of selected text, which is said too.
+	press(session, "End")
 	mark = session.mark()
 	session.press("x")
 	session.quiet(mark, 0.8)
@@ -590,7 +613,7 @@ one.mark_applied()
 	session.end()
 
 
-def test_schemes(start, tmp_path):
+def test_soundsForItems(start, tmp_path):
 	session = start(replace={"synth =": "synth = espeak"})
 	button, only, focus = tone(tmp_path / "button.wav", 500), tone(tmp_path / "check box.wav", 900), tone(tmp_path / "focus.wav", 300)
 	scheme(session, {
@@ -605,11 +628,12 @@ def test_schemes(start, tmp_path):
 	session.press("Tab")
 	print("  the check box:", session.quiet(mark, 0.8), session.records(mark))
 	assert "check box" not in plain(" ".join(session.speech(mark)))
+	assert [Path(path).name for path in session.soundFiles(mark)] == ["check box.wav"], session.records(mark)
 	mark = session.mark()
 	session.press("shift+Tab")
 	print("  the button:", session.quiet(mark, 0.8), session.records(mark))
 	assert "press me button" in plain(" ".join(session.speech(mark)))
-	assert "WaveFile" in json.dumps(session.records(mark)) or "SchemeSound" in json.dumps(session.records(mark)), session.records(mark)
+	assert [Path(path).name for path in session.soundFiles(mark)] == ["button.wav"], session.records(mark)
 	inside(session, "import browseMode, nvwave\nnvwave.playWaveFile(browseMode.__file__ and __import__('applicationResources').dataPath('waves') + '/focusMode.wav')")
 	time.sleep(0.5)
 	print("  the sound of Linda's own:", session.soundFiles())
@@ -707,7 +731,6 @@ def changed(session):
 	"""Settings of ClassicSpeech's own, and of Linda's that go with them."""
 	inside(session, """
 from globalPlugins._speech_core.nvda_settings_backup import set_nvda_setting
-result = config.conf["presentation"]["reportTooltips"], config.conf["documentFormatting"]["reportFontAttributes"]
 set_nvda_setting(("presentation",), "reportTooltips", True)
 set_nvda_setting(("documentFormatting",), "reportLinks", False)
 profile_config._set_active_profile_name("Advanced")
@@ -776,8 +799,9 @@ def test_edgeNotifications(start):
 	assert "download finished" in heard["Download finished"] and "tab closed" in heard["say Tab closed"], heard
 	inside(session, """
 from globalPlugins._speech_core.settings import edge_notifications_config as edge
-edge.set_enabled_activity_ids(["PageLoading"])
-edge.set_custom_messages({"PageLoading": "Edge is loading"})
+for _time in range(2):
+	edge.set_enabled_activity_ids(["PageLoading"])
+	edge.set_custom_messages({"PageLoading": "Edge is loading"})
 """)
 	heard = {text: words(text) for text in ("Loading page", "Loading complete", "say Loading page")}
 	print("  announced, with own words:", heard)
@@ -799,6 +823,8 @@ def test_filesInCaja(start, tmp_path):
 	off = press(session, "control+space", wait=0.8)
 	on = press(session, "control+space", wait=0.8)
 	print("  Control+Space:", off, on)
+	inside(session, "plugin._unregister_speech_hook()")
+	print("  without ClassicSpeech:", press(session, "control+space", wait=0.8), press(session, "control+space", wait=0.8))
 	facts = inside(session, "import api\nresult = [linda.window_classes(api.getFocusObject()), linda.is_file_manager(api.getFocusObject())]")
 	print("  window classes:", facts)
 	assert facts[1], facts
@@ -816,6 +842,7 @@ def test_inSpanish(start):
 		said = press(session, "Down")
 	said = press(session, "Return", wait=0.8)
 	print("  ClassicSpeech:", said, *[press(session, "Down") for _count in range(5)])
+	assert "configuración general" in plain(" ".join(said)) or "opciones generales" in plain(" ".join(said)), said
 	press(session, "Escape", "Escape", "Escape", "Escape")
 	words = inside(session, "from globalPlugins._speech_core.localization import _\nresult = [_(linda.UPDATE_BY_PACKAGE), _('Use Windows locale for date format')]")
 	print("  words:", words)

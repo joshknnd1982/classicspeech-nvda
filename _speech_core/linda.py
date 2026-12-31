@@ -164,17 +164,24 @@ def window_key(obj):
 	return window.key if window is not None else None
 
 
-def is_in_wx_window(obj, top) -> bool:
-	"""False when ``obj`` is in another window of Linda's than ``top``, such as a message box of GTK's."""
+def wx_window_of(obj):
+	"""Linda's own wx window that holds ``obj``, or None, as for a message box of GTK's.
+
+	wx loses track of the focus here once a menu or a choice's list has been open, so the
+	window is found by the name it has on the accessibility bus.
+	"""
+	import wx
+
 	node = _node(obj)
 	if node is None:
-		return True
-	try:
-		client = _client()
-		window = client.topLevel(node)
-		return window is None or client.name(window) == top.GetTitle()
-	except Exception:
-		return True
+		return None
+	client = _client()
+	window = client.topLevel(node)
+	if window is None:
+		return None
+	title = client.name(window)
+	shown = [one for one in wx.GetTopLevelWindows() if one.IsShown() and one.GetTitle() == title]
+	return next((one for one in shown if one.IsActive()), shown[0] if shown else None)
 
 
 def is_focused_wx_window(window) -> bool:

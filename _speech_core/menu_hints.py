@@ -4,6 +4,7 @@ import config
 import logHandler
 
 from . import focus_ancestry
+from . import linda
 
 log = logHandler.log
 
@@ -41,6 +42,7 @@ ROLE_ALIASES = {
 ROOT_MENU_HINT_BYPASS_NAMES = {
     "context",
     "nvda",
+    linda.named("NVDA").lower(),
 }
 
 
@@ -179,6 +181,9 @@ def _object_menu_context(obj):
         if role_key == "menubar":
             saw_menubar = True
         elif role_key in MENU_ITEM_ROLE_KEYS:
+            if saw_menuitem and linda.ACTIVE:
+                # A menu opened from a menu bar has no object of its own here: its items are in the item that opens it.
+                return CONTEXT_MENU
             saw_menuitem = True
 
     if saw_menubar or saw_menuitem:

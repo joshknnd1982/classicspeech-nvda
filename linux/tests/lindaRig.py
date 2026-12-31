@@ -147,8 +147,8 @@ platforms = linux
 
 
 def plain(text):
-	"""Speech as it is compared: small letters, single spaces."""
-	return " ".join(str(text).lower().split())
+	"""Speech as it is compared: small letters, single spaces, and ClassicSpeech in one word, which Linda says as two."""
+	return " ".join(str(text).lower().split()).replace("classic speech", "classicspeech")
 
 
 def configFolder(directory, *, addons=(ADDON,), replace=None, more="", files=None):
