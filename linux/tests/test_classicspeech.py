@@ -147,7 +147,7 @@ def tab_to(session, words):
 	raise AssertionError(f"no {words}")
 
 
-def new_choice(session, key="Down", *, silent=False):
+def new_choice(session, key="Down"):
 	"""Choose something else in the list that has the keyboard. The new choice must be said."""
 	before = control(session)
 	mark = session.mark()
@@ -155,12 +155,12 @@ def new_choice(session, key="Down", *, silent=False):
 	here = control(session)
 	if here["value"] == before["value"]:
 		return ""
-	deadline = time.monotonic() + (3 if silent else 10)
+	deadline = time.monotonic() + 10
 	while tight(here["value"] or "") not in tight(said) and time.monotonic() < deadline:
 		said = session.quiet(mark, 0.5)
 	print(f"    {before['name']} {key}, from {before['value']} to {here['value']}: {said}")
 	assert here["name"] == before["name"], (before, here)
-	assert silent or here["value"] and tight(here["value"]) in tight(said), (here, said, session.log[-6000:])
+	assert here["value"] and tight(here["value"]) in tight(said), (here, said, session.log[-6000:])
 	return here["value"]
 
 
@@ -896,7 +896,7 @@ import inputCore
 for key, name in (("f7", "toggleSpeechSchemes"), ("f8", "nextSpeechScheme")):
 	inputCore.manager.userGestureMap.add("kb:NVDA+control+" + key, "globalPlugins.classicSpeech", "GlobalPlugin", name)
 """)
-	for key, words in (("F7", "Speech and sound schemes off"), ("F7", "Speech and sound schemes on"), ("F8", "Scheme Default")):
+	for key, words in (("F7", "Speech and sound schemes off"), ("F7", "Speech and sound schemes on"), ("F8", "Scheme Quiet"), ("F8", "Scheme Default")):
 		said = press(session, f"{session.key}+control+{key}", until=words)
 		print(f"  a key for a command: {said}")
 		assert plain(words) in plain(" ".join(said)), said
@@ -909,48 +909,6 @@ def test_everyListSaysItsNewChoice(start, name):
 	choose(session, "Preferences", "ClassicSpeech", name)
 	walked = pages(session, name, lists)
 	assert any(walked.values()), walked
-	press(session, "Escape")
-	session.end(allowed=NAMELESS_STATES)
-
-
-def test_whyAChoiceStaysSilent(start):
-	"""For now: what Linda is told when the rest of the window changes at once, and when it waits."""
-	session = start(replace={"synth =": "synth = espeak"})
-	scheme(session, {"role.BUTTON": {"voice": {"enabled": True, "engine": "", "bySynth": {"espeak": {"baseline": {}, "overrides": {"pitch": 90}}}}}})
-	inside(session, """
-one = store.SchemeStore()
-usual = one.active_scheme
-one.add_scheme("Quiet")
-one.set_active_scheme(usual)
-one.apply()
-one.mark_applied()
-import api
-from linuxPlatform.atspi import handler
-real = handler._coalesced
-handler.told = []
-def seen(events):
-	kept = real(events)
-	if kept:
-		key = api.getFocusObject().node.key
-		handler.told.append([(event[0], event[1].key == key, handler.client().isHung(event[1].busName)) for event in kept])
-	return kept
-handler._coalesced = seen
-linda.reallyOnceRead = linda.once_read
-""")
-	choose(session, "Preferences", "ClassicSpeech", "Speech and Sound Schemes")
-	for words in ("Active scheme:", "List:", "Synthesizer:"):
-		tab_to(session, words)
-		if words == "Synthesizer:":
-			print("  the other synthesizers:", press(session, "Down", wait=2.0, patience=5.0))
-		for way, key in (("at once", "Down"), ("a moment later", "Up"), ("a moment later", "Down"), ("at once", "Up")):
-			inside(session, "linda.once_read = " + ("lambda work, *args: work(*args)" if way == "at once" else "linda.reallyOnceRead"))
-			inside(session, "from linuxPlatform.atspi import handler\nhandler.told.clear()")
-			print(f"  the rest {way}")
-			new_choice(session, key, silent=True)
-			for told in inside(session, "from linuxPlatform.atspi import handler\nresult = handler.told"):
-				mine = [index for index, one in enumerate(told) if one[1] and one[0] == "object:property-change:accessible-name"]
-				print(f"    a pass with {len(told)} events, the list's own at {mine}, hung: {any(one[2] for one in told)}")
-				print("     ", ", ".join(f"{sum(one[0] == kind for one in told)} {kind}" for kind in sorted({one[0] for one in told})))
 	press(session, "Escape")
 	session.end(allowed=NAMELESS_STATES)
 

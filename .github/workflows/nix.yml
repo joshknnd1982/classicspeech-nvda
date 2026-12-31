@@ -147,7 +147,7 @@ jobs:
           - verbosityInAProgram or positionsAndMenus or defaultButton or currentObject or messagesWithPriority or previews
           - numbersDates or pageSummary or verbosityOnAPage or schemesOnAPage or edgeNotifications or filesInCaja
           - voicesForKinds or soundsForItems or exportAndImport or test_reset or removalPuts
-          - everyList or whyAChoice
+          - everyList
     steps:
       - uses: actions/checkout@v5
         with:
