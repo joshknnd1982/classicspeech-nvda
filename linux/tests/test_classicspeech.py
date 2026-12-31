@@ -812,7 +812,9 @@ def test_previews(start, tmp_path):
 	press(session, "Escape")
 	choose(session, "Preferences", "ClassicSpeech", "Speech and Sound Schemes")
 	tab_to(session, "List:")
-	print("  the list:", press(session, "End", wait=1.0))
+	said = press(session, "Down", until="Only items with a sound or voice")
+	print("  the list:", said)
+	assert "only items with a sound or voice" in plain(" ".join(said)), said
 	tab_to(session, "Scheme items")
 	assert plain(control(session)["name"]).startswith("button"), control(session)
 	tab_to(session, "Play sound")
@@ -826,7 +828,17 @@ def test_previews(start, tmp_path):
 	spoken = [one for one in session.records(mark) if one["kind"] == "speech"]
 	print("  Speak a voice preview:", [(one["parts"], one["pitch"]) for one in spoken])
 	assert any(one["pitch"] == 90 or {"pitch": 90} in one["parts"] for one in spoken), spoken
-	press(session, "Escape")
+	press(session, "Escape", wait=1.0)
+	# The commands that come without a key, with one given to them as Linda's Input Gestures window does it.
+	inside(session, """
+import inputCore
+for key, name in (("f7", "toggleSpeechSchemes"), ("f8", "nextSpeechScheme")):
+	inputCore.manager.userGestureMap.add("kb:NVDA+control+" + key, "globalPlugins.classicSpeech", "GlobalPlugin", name)
+""")
+	for key, words in (("F7", "Speech and sound schemes off"), ("F7", "Speech and sound schemes on"), ("F8", "Scheme Default")):
+		said = press(session, f"{session.key}+control+{key}", until=words)
+		print(f"  a key for a command: {said}")
+		assert plain(words) in plain(" ".join(said)), said
 	session.end(allowed=NAMELESS_STATES)
 
 
