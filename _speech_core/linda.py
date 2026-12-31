@@ -195,6 +195,26 @@ def is_focused_wx_window(window) -> bool:
 		return False
 
 
+def has_moved_on(control, *remade) -> bool:
+	"""True when the keyboard has left ``control`` meanwhile, and not for a control in the ``remade`` panels.
+
+	What once_read does comes a moment after the choice. It must not take the focus back then.
+	"""
+	if not ACTIVE:
+		return False
+	try:
+		window = _module("linuxPlatform.ownGui")._focusAndItsParent()[0]
+	except Exception:
+		return False
+	if window is None:
+		return False
+	while window is not None:
+		if window is control or window in remade:
+			return False
+		window = window.GetParent()
+	return True
+
+
 def _app_name(obj) -> str:
 	try:
 		return str(getattr(getattr(obj, "appModule", None), "appName", "") or "")
@@ -522,15 +542,18 @@ def fit_contents(panel):
 	wx.CallAfter(make_room)
 
 
-#: What once_read has still to do, by the name of the method.
+#: What once_read has still to do: the timers and what they start, by the method's name.
 _waiting = {}
 
 
 def once_read(work, *args):
-	"""Do ``work``, a slow method of a window that follows a new choice in one of its lists.
+	"""Do ``work``, a method that brings a window up to date after a new choice in one of its lists.
 
-	Linda reads her own windows as she reads every program, and a window that is busy cannot answer
-	her: the new choice would stay silent. So on Linux the work waits until she had time to read it.
+	Of what a program tells within one pass, Linda keeps the ten newest events and those of the
+	focus. The focus in GTK's list is the button inside it, so the list's own event, by which she
+	learns of the new choice, counts among the ten. Many other controls that change at once push it
+	out, and nothing is said. So on Linux they change a moment later. The choice itself is not for
+	this: it must be stored before.
 	"""
 	if not ACTIVE:
 		work(*args)
@@ -550,8 +573,9 @@ def once_read(work, *args):
 
 
 def finish_waiting():
-	"""Do at once what still waits, before a window saves its settings."""
-	for timer, do in list(_waiting.values()):
+	"""Do at once what still waits, before a window saves its settings or shows something else."""
+	while _waiting:
+		timer, do = next(iter(_waiting.values()))
 		timer.Stop()
 		do()
 

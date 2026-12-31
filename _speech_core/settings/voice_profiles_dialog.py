@@ -226,6 +226,7 @@ class VoiceProfilesDialog(wx.Dialog):
 		if linda.ACTIVE and not self:
 			# GTK moves the focus in the list once more while the window goes away.
 			return
+		linda.finish_waiting()
 		if self._preview_is_active():
 			return
 		index = event.GetIndex()
@@ -248,19 +249,22 @@ class VoiceProfilesDialog(wx.Dialog):
 		self.store.set_value(profile_id, setting_id, value)
 		self._markDirty()
 		if setting_id in {"voice", "variant"}:
-			# Native selector changes can reset dependent engine defaults. Refresh the
-			# selected profile's existing controls in place without mutating live speech.
-			if self.currentProfileId == profile_id and self.currentControls is not None:
-				# ``get_snapshot`` returns a newly resolved baseline+override mapping.
-				# The existing controls otherwise retain the old mapping from before
-				# Voice selection and would display the prior voice's Pitch/Rate/etc.
-				self.currentControls.snapshot = self.store.get_snapshot(profile_id)
-				if self.currentControls.refresh_snapshot_values(skip_setting_id="voice"):
-					return
-			# A driver may expose a changed supported schema. Only in that unusual
-			# case rebuild and restore focus to the replacement Voice control.
-			self._show_profile(next(row for row in self.store.rows if row.profile_id == profile_id))
-			wx.CallAfter(self._focus_editor_control, "Voice")
+			linda.once_read(self._refresh_after_voice, profile_id)
+
+	def _refresh_after_voice(self, profile_id):
+		# Native selector changes can reset dependent engine defaults. Refresh the
+		# selected profile's existing controls in place without mutating live speech.
+		if self.currentProfileId == profile_id and self.currentControls is not None:
+			# ``get_snapshot`` returns a newly resolved baseline+override mapping.
+			# The existing controls otherwise retain the old mapping from before
+			# Voice selection and would display the prior voice's Pitch/Rate/etc.
+			self.currentControls.snapshot = self.store.get_snapshot(profile_id)
+			if self.currentControls.refresh_snapshot_values(skip_setting_id="voice"):
+				return
+		# A driver may expose a changed supported schema. Only in that unusual
+		# case rebuild and restore focus to the replacement Voice control.
+		self._show_profile(next(row for row in self.store.rows if row.profile_id == profile_id))
+		wx.CallAfter(self._focus_editor_control, "Voice")
 
 	def _focus_editor_control(self, name):
 		"""Focus a rebuilt named editor control, if the dialog is still alive."""
@@ -280,6 +284,7 @@ class VoiceProfilesDialog(wx.Dialog):
 		self.Layout()
 
 	def onPreview(self, event):
+		linda.finish_waiting()
 		if self._preview_is_active():
 			return
 		try:

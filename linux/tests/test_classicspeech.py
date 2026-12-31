@@ -144,22 +144,50 @@ def tab_to(session, words):
 	raise AssertionError(f"no {words}")
 
 
-def change(session, words, key="Down"):
-	"""Choose something else in the list with this name. The new choice must be said."""
-	tab_to(session, words)
-	before = control(session)["value"]
+def new_choice(session, key="Down", *, silent=False):
+	"""Choose something else in the list that has the keyboard. The new choice must be said."""
+	before = control(session)
 	mark = session.mark()
 	said = press(session, key, wait=0.8, patience=3.0)
 	here = control(session)
-	deadline = time.monotonic() + 10
+	if here["value"] == before["value"]:
+		return ""
+	deadline = time.monotonic() + (3 if silent else 10)
 	while tight(here["value"] or "") not in tight(said) and time.monotonic() < deadline:
 		said = session.quiet(mark, 0.5)
-	print(f"  {words} from {before} to {here['value']}: {said}")
-	assert here["value"] and here["value"] != before and tight(here["value"]) in tight(said), (here, said, session.log[-6000:])
+	print(f"    {before['name']} {key}, from {before['value']} to {here['value']}: {said}")
+	assert here["name"] == before["name"], (before, here)
+	assert silent or here["value"] and tight(here["value"]) in tight(said), (here, said, session.log[-6000:])
 	return here["value"]
 
 
-def pages(session, name):
+def change(session, words, **options):
+	tab_to(session, words)
+	return new_choice(session, **options)
+
+
+def lists(session, *, limit=90):
+	"""Another choice in every list the Tab key comes to, and back again. All must be said."""
+	first, names = control(session), []
+	for _count in range(limit):
+		press(session, "Tab", wait=0.25)
+		here = control(session)
+		if here["id"] == first["id"]:
+			return names
+		# Its last entry looks for other synthesizers; test_previews does that.
+		if here["role"] != "combo box" or here["name"].startswith("Synthesizer"):
+			continue
+		names.append(here["name"])
+		if new_choice(session, "Down"):
+			assert new_choice(session, "Up") == here["value"], here
+		elif new_choice(session, "Up"):
+			assert new_choice(session, "Down") == here["value"], here
+		else:
+			print(f"    {here['name']} has only {here['value']}")
+	raise AssertionError("the Tab key does not come back to where it began")
+
+
+def pages(session, name, each=walk):
 	"""Every category of a window with a list of categories, and every control of each."""
 	count = session.run("from linuxPlatform import ownGui\nresult = ownGui.focusedListCtrl().GetItemCount()")
 	print(f"  {name}: {count} categories")
@@ -173,7 +201,7 @@ def pages(session, name):
 		here = control(session)
 		print(f"  page {number + 1}: {said}")
 		assert here["name"] and tight(here["name"]) in tight(said), (here, said)
-		walked[here["name"]] = walk(session)
+		walked[here["name"]] = each(session)
 	return walked
 
 
@@ -832,20 +860,10 @@ one.mark_applied()
 	tab_to(session, "Preview selected profile")
 	said = press(session, "space", until="This is a preview of the selected")
 	print("  a voice profile:", said)
-	for words in ("Voice:", "Variant:"):
-		change(session, words)
 	press(session, "Escape")
 	choose(session, "Preferences", "ClassicSpeech", "Speech and Sound Schemes")
 	assert change(session, "Active scheme:") == "Quiet"
-	press(session, "Up")
-	slow = inside(session, """
-import time, wx
-dialog = next(window for window in wx.GetTopLevelWindows() if type(window).__name__ == "SpeechSoundSchemesDialog")
-start = time.monotonic()
-dialog.itemsPanel.rebuildTree()
-result = time.monotonic() - start
-""")
-	print(f"  the tree is made again in {slow:.2f} s")
+	assert new_choice(session, "Up") == "Default"
 	change(session, "List:")
 	tab_to(session, "Scheme items")
 	assert plain(control(session)["name"]).startswith("button"), control(session)
@@ -854,6 +872,7 @@ result = time.monotonic() - start
 	press(session, "space", wait=1.0)
 	print("  Play sound:", session.soundFiles(mark))
 	assert any(path.endswith("bell.wav") for path in session.soundFiles(mark)), session.records(mark)
+	change(session, "When playing the sound:")
 	tab_to(session, "Speak a voice preview")
 	mark = session.mark()
 	press(session, "space", wait=2.0, patience=5)
@@ -878,6 +897,47 @@ for key, name in (("f7", "toggleSpeechSchemes"), ("f8", "nextSpeechScheme")):
 		said = press(session, f"{session.key}+control+{key}", until=words)
 		print(f"  a key for a command: {said}")
 		assert plain(words) in plain(" ".join(said)), said
+	session.end(allowed=NAMELESS_STATES)
+
+
+@pytest.mark.parametrize("name", ["General Settings", "Web / Browse Mode Settings", "Voice Profiles"])
+def test_everyListSaysItsNewChoice(start, name):
+	session = start(replace={"synth =": "synth = espeak"})
+	choose(session, "Preferences", "ClassicSpeech", name)
+	walked = pages(session, name, lists)
+	assert any(walked.values()), walked
+	press(session, "Escape")
+	session.end(allowed=NAMELESS_STATES)
+
+
+def test_whyAChoiceStaysSilent(start):
+	"""For now: what Linda is told when the rest of the window changes at once, and when it waits."""
+	session = start(replace={"synth =": "synth = espeak"})
+	inside(session, """
+from linuxPlatform.atspi import handler
+real = handler._coalesced
+handler.told = []
+def seen(events):
+	kept = real(events)
+	if kept:
+		handler.told.append([(event[0], event[1].key[1], handler.client().isHung(event[1].busName)) for event in kept])
+	return kept
+handler._coalesced = seen
+linda.reallyOnceRead = linda.once_read
+""")
+	choose(session, "Preferences", "ClassicSpeech", "Voice Profiles")
+	tab_to(session, "Voice:")
+	for way in ("at once", "a moment later", "at once", "a moment later"):
+		inside(session, "linda.once_read = " + ("lambda work, *args: work(*args)" if way == "at once" else "linda.reallyOnceRead"))
+		inside(session, "from linuxPlatform.atspi import handler\nhandler.told.clear()")
+		print(f"  the rest {way}")
+		new_choice(session, silent=True)
+		for told in inside(session, "from linuxPlatform.atspi import handler\nresult = handler.told"):
+			names = [index for index, one in enumerate(told) if one[0] == "object:property-change:accessible-name"]
+			print(f"    a pass with {len(told)} events, names changed at {names}, hung: {any(one[2] for one in told)}")
+			for kind in sorted({one[0] for one in told}):
+				print(f"      {sum(one[0] == kind for one in told)} {kind}")
+	press(session, "Escape")
 	session.end(allowed=NAMELESS_STATES)
 
 

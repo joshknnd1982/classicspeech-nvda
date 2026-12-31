@@ -257,7 +257,7 @@ class SchemeItemsPanel(wx.Panel):
 		sizer.Add(box, 0, wx.EXPAND | wx.ALL, 4)
 
 		self.voiceCheckBox.Bind(wx.EVT_CHECKBOX, self.onVoiceToggled)
-		self.synthChoice.Bind(wx.EVT_CHOICE, lambda evt: linda.once_read(self.onSynthChanged, evt))
+		self.synthChoice.Bind(wx.EVT_CHOICE, lambda evt: linda.once_read(self.onSynthChanged, None))
 		self.previewVoiceButton.Bind(wx.EVT_BUTTON, self.onPreviewVoice)
 		self.resetItemButton.Bind(wx.EVT_BUTTON, self.onResetItem)
 
@@ -372,6 +372,7 @@ class SchemeItemsPanel(wx.Panel):
 				return
 		except RuntimeError:
 			return
+		linda.finish_waiting()
 		self._showSelection()
 
 	# -- editor -----------------------------------------------------------------
@@ -568,6 +569,12 @@ class SchemeItemsPanel(wx.Panel):
 		voice["enabled"] = True
 		self.store.set_item(item_id, settings)
 		if setting_id in ("voice", "variant") and self._voiceControls is not None:
+			linda.once_read(self._refreshAfterVoice, item_id, record, setting_id)
+		else:
+			self._changed(item_id)
+
+	def _refreshAfterVoice(self, item_id, record, setting_id):
+		if self._voiceControls is not None:
 			self._voiceControls.snapshot = voice_record_snapshot(record)
 			self._voiceControls.refresh_snapshot_values(skip_setting_id=setting_id)
 		self._changed(item_id)
@@ -682,12 +689,14 @@ class SchemeItemsPanel(wx.Panel):
 		item_id = self._currentItemId
 		if item_id is None or self._loading:
 			return
+		movedOn = linda.has_moved_on(self.synthChoice, self.voicePanel)
 		index = self.synthChoice.GetSelection()
 		if 0 <= index < len(self._synthValues) and self._synthValues[index] is None:
 			# "Other synthesizers..." discovers the installed synthesizers once.
 			discover_synthesizers()
 			self._loadSynthChoices("")
-			self.synthChoice.SetFocus()
+			if not movedOn:
+				self.synthChoice.SetFocus()
 			return
 		engine = self._currentEngine()
 		settings = self.store.get_item(item_id)
@@ -701,9 +710,11 @@ class SchemeItemsPanel(wx.Panel):
 		self._rebuildVoiceControls()
 		self._changed(item_id)
 		self.Layout()
-		self.synthChoice.SetFocus()
+		if not movedOn:
+			self.synthChoice.SetFocus()
 
 	def onPreviewVoice(self, event):
+		linda.finish_waiting()
 		item_id = self._currentItemId
 		driver = self._voiceDriver
 		if item_id is None or driver is None:
@@ -722,6 +733,7 @@ class SchemeItemsPanel(wx.Panel):
 			log.error("ClassicSpeech schemes: voice preview failed", exc_info=True)
 
 	def onResetItem(self, event):
+		linda.finish_waiting()
 		item_id = self._currentItemId
 		if item_id is None:
 			return
