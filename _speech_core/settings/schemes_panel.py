@@ -502,6 +502,7 @@ class SchemeItemsPanel(wx.Panel):
 		self.previewVoiceButton.Enable(enabled)
 		self.engineNote.Show(enabled)
 		if not enabled:
+			linda.hide_when_empty(self.voicePanel)
 			self.voicePanel.Layout()
 			return
 		engine = self._currentEngine()
@@ -516,6 +517,7 @@ class SchemeItemsPanel(wx.Panel):
 			engine = ""
 			driver = _active_driver()
 		if driver is None:
+			linda.hide_when_empty(self.voicePanel)
 			self.voicePanel.Layout()
 			return
 		settings = self.store.get_item(item_id)
@@ -543,6 +545,7 @@ class SchemeItemsPanel(wx.Panel):
 			self.voicePanelSizer.Add(
 				wx.StaticText(self.voicePanel, label=_("This synthesizer exposes no editable settings.")), 0, wx.ALL, 4
 			)
+		linda.hide_when_empty(self.voicePanel)
 		self.voicePanel.Layout()
 		linda.name_controls(self)
 

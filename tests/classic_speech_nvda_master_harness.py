@@ -492,7 +492,7 @@ class ClassicSpeechNVDAConfigStartupTests(unittest.TestCase):
 	def test_settings_input_controls_have_accessible_names(self):
 		settings_dir = ROOT / "_speech_core" / "settings"
 		widget_pattern = re.compile(
-			r"self\.(\w+)\s*=\s*wx\.(Choice|ComboBox|TextCtrl|ListBox|CheckListBox)\b"
+			r"self\.(\w+)\s*=\s*(?:wx|linda)\.(Choice|ComboBox|TextCtrl|ListBox|CheckListBox)\b"
 		)
 		unnamed = []
 		for path in sorted(settings_dir.rglob("*.py")):

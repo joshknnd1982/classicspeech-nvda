@@ -3,6 +3,7 @@ from ..localization import _
 import wx
 import logHandler
 
+from .. import linda
 from .accessibility import _set_panel_description
 from .number_processing_config import (
 	_get_currency_processing_mode,
@@ -104,7 +105,7 @@ class NumberProcessingPanel(wx.Panel):
 		mainSizer = wx.BoxSizer(wx.VERTICAL)
 		modeLabel = wx.StaticText(self, label=_("Number processing:"))
 		mainSizer.Add(modeLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.numberProcessingMode = wx.ComboBox(
+		self.numberProcessingMode = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _NUMBER_PROCESSING_CHOICES],
 			style=wx.CB_READONLY,
@@ -117,7 +118,7 @@ class NumberProcessingPanel(wx.Panel):
 
 		thresholdLabel = wx.StaticText(self, label=_("Speak single digits if number contains:"))
 		mainSizer.Add(thresholdLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.singleDigitsThreshold = wx.ComboBox(
+		self.singleDigitsThreshold = linda.ComboBox(
 			self,
 			choices=[label for label, _value in _SINGLE_DIGITS_THRESHOLD_CHOICES],
 			style=wx.CB_READONLY,
@@ -130,7 +131,7 @@ class NumberProcessingPanel(wx.Panel):
 
 		phoneLabel = wx.StaticText(self, label=_("Phone number processing:"))
 		mainSizer.Add(phoneLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.phoneNumberProcessing = wx.ComboBox(
+		self.phoneNumberProcessing = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _PHONE_NUMBER_PROCESSING_CHOICES],
 			style=wx.CB_READONLY,
@@ -151,7 +152,7 @@ class NumberProcessingPanel(wx.Panel):
 
 		currencyLabel = wx.StaticText(self, label=_("Currency processing:"))
 		mainSizer.Add(currencyLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.currencyProcessing = wx.ComboBox(
+		self.currencyProcessing = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _CURRENCY_PROCESSING_CHOICES],
 			style=wx.CB_READONLY,
@@ -164,7 +165,7 @@ class NumberProcessingPanel(wx.Panel):
 
 		ordinalLabel = wx.StaticText(self, label=_("Ordinal processing:"))
 		mainSizer.Add(ordinalLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.ordinalProcessing = wx.ComboBox(
+		self.ordinalProcessing = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _ORDINAL_PROCESSING_CHOICES],
 			style=wx.CB_READONLY,
@@ -177,7 +178,7 @@ class NumberProcessingPanel(wx.Panel):
 
 		dateLabel = wx.StaticText(self, label=_("Numeric date processing:"))
 		mainSizer.Add(dateLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.numericDateProcessing = wx.ComboBox(
+		self.numericDateProcessing = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _NUMERIC_DATE_PROCESSING_CHOICES],
 			style=wx.CB_READONLY,
@@ -190,7 +191,7 @@ class NumberProcessingPanel(wx.Panel):
 
 		dateFormatLabel = wx.StaticText(self, label=_("Numeric date format:"))
 		mainSizer.Add(dateFormatLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.numericDateFormat = wx.ComboBox(
+		self.numericDateFormat = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _NUMERIC_DATE_FORMAT_CHOICES],
 			style=wx.CB_READONLY,

@@ -134,7 +134,7 @@ msgstr "1 segundo"
 msgid "2 seconds"
 msgstr "2 segundos"
 
-#: _speech_core/settings/text/panel.py:46
+#: _speech_core/settings/text/panel.py:47
 msgid "3 repeated characters"
 msgstr "3 caracteres repetidos"
 
@@ -142,7 +142,7 @@ msgstr "3 caracteres repetidos"
 msgid "3 seconds"
 msgstr "3 segundos"
 
-#: _speech_core/settings/text/panel.py:47
+#: _speech_core/settings/text/panel.py:48
 msgid "4 repeated characters"
 msgstr "4 caracteres repetidos"
 
@@ -150,7 +150,7 @@ msgstr "4 caracteres repetidos"
 msgid "4 seconds"
 msgstr "4 segundos"
 
-#: _speech_core/settings/text/panel.py:48
+#: _speech_core/settings/text/panel.py:49
 msgid "5 repeated characters"
 msgstr "5 caracteres repetidos"
 
@@ -158,7 +158,7 @@ msgstr "5 caracteres repetidos"
 msgid "5 seconds"
 msgstr "5 segundos"
 
-#: _speech_core/settings/text/panel.py:49
+#: _speech_core/settings/text/panel.py:50
 msgid "6 repeated characters"
 msgstr "6 caracteres repetidos"
 
@@ -214,7 +214,7 @@ msgstr ""
 msgid "Add font &name..."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:736
+#: _speech_core/settings/schemes_panel.py:739
 msgid "Add font name"
 msgstr ""
 
@@ -222,11 +222,11 @@ msgstr ""
 msgid "Add font si&ze..."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:737
+#: _speech_core/settings/schemes_panel.py:740
 msgid "Add font size"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:738
+#: _speech_core/settings/schemes_panel.py:741
 msgid "Add style name"
 msgstr ""
 
@@ -238,7 +238,7 @@ msgstr ""
 msgid "Add window &class..."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:739
+#: _speech_core/settings/schemes_panel.py:742
 msgid "Add window class"
 msgstr ""
 
@@ -274,7 +274,7 @@ msgstr ""
 msgid "All items"
 msgstr ""
 
-#: _speech_core/settings/text/panel.py:50
+#: _speech_core/settings/text/panel.py:51
 msgid "All repeated characters"
 msgstr "Todos los caracteres repetidos"
 
@@ -314,7 +314,7 @@ msgstr "Anunciar cierre de menú"
 msgid "Announce menu open"
 msgstr "Anunciar apertura de menú"
 
-#: _speech_core/settings/text/panel.py:73
+#: _speech_core/settings/text/panel.py:74
 msgid "Announce new lines during Say All"
 msgstr "Anunciar líneas nuevas durante verbalizar todo"
 
@@ -326,7 +326,7 @@ msgstr "Anunciar en cada movimiento"
 msgid "Announce only first item"
 msgstr "Anunciar solo el primer elemento"
 
-#: classicSpeech.py:1887
+#: classicSpeech.py:1893
 msgid "Announces the default button in the current dialog"
 msgstr "Anuncia el botón por defecto en el diálogo actual"
 
@@ -478,7 +478,7 @@ msgstr "Casillas de verificación"
 msgid "Check for ClassicSpeech updates automatically"
 msgstr ""
 
-#: classicSpeech.py:1508
+#: classicSpeech.py:1514
 msgid "Check for Updates..."
 msgstr ""
 
@@ -486,11 +486,11 @@ msgstr ""
 msgid "Checking for ClassicSpeech updates"
 msgstr ""
 
-#: classicSpeech.py:1657
+#: classicSpeech.py:1663
 msgid "Checks for ClassicSpeech updates"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:591
+#: _speech_core/settings/schemes_panel.py:594
 msgid "Choose a sound for {item}"
 msgstr ""
 
@@ -510,7 +510,7 @@ msgstr "Elige los tipos de elementos del Modo Exploración incluidos al pulsar N
 msgid "Choose the active verbosity profile and which object details ClassicSpeech speaks for that profile."
 msgstr "Elige el perfil de verbosidad activo y qué detalles del objeto verbaliza ClassicSpeech para ese perfil."
 
-#: classicSpeech.py:1510 classicSpeech.py:1613 classicSpeech.py:1620 classicSpeech.py:1627 classicSpeech.py:1634 classicSpeech.py:1641 classicSpeech.py:1651 classicSpeech.py:1658 classicSpeech.py:1676 classicSpeech.py:1688 classicSpeech.py:1751 classicSpeech.py:1768 classicSpeech.py:1806 classicSpeech.py:1813 classicSpeech.py:1820 classicSpeech.py:1827 classicSpeech.py:1834 classicSpeech.py:1841 classicSpeech.py:1888
+#: classicSpeech.py:1516 classicSpeech.py:1619 classicSpeech.py:1626 classicSpeech.py:1633 classicSpeech.py:1640 classicSpeech.py:1647 classicSpeech.py:1657 classicSpeech.py:1664 classicSpeech.py:1682 classicSpeech.py:1694 classicSpeech.py:1757 classicSpeech.py:1774 classicSpeech.py:1812 classicSpeech.py:1819 classicSpeech.py:1826 classicSpeech.py:1833 classicSpeech.py:1840 classicSpeech.py:1847 classicSpeech.py:1894
 msgid "ClassicSpeech"
 msgstr "ClassicSpeech"
 
@@ -538,7 +538,7 @@ msgstr ""
 msgid "ClassicSpeech could not download the update. {reason}"
 msgstr ""
 
-#: classicSpeech.py:2053
+#: classicSpeech.py:2059
 msgid "ClassicSpeech could not finish the reset. Details are in the NVDA log."
 msgstr ""
 
@@ -554,7 +554,7 @@ msgstr ""
 msgid "ClassicSpeech scheme package"
 msgstr ""
 
-#: classicSpeech.py:2058
+#: classicSpeech.py:2064
 msgid "ClassicSpeech settings were reset, and the NVDA settings it changed were put back. ClassicSpeech now uses its default settings. To remove ClassicSpeech, uninstall it from the Add-on Store."
 msgstr ""
 
@@ -582,7 +582,7 @@ msgstr ""
 msgid "Close"
 msgstr "Cerrar"
 
-#: classicSpeech.py:2029
+#: classicSpeech.py:2035
 msgid "Close the ClassicSpeech settings dialogs first, then choose Reset All ClassicSpeech Settings again."
 msgstr ""
 
@@ -618,7 +618,7 @@ msgstr ""
 msgid "Configure ClassicSpeech diagnostic logging, the speech processing hook and update checks."
 msgstr "Configura el registro de diagnóstico de ClassicSpeech, el hook de procesamiento de voz y la búsqueda de actualizaciones."
 
-#: _speech_core/settings/text/panel.py:66
+#: _speech_core/settings/text/panel.py:67
 msgid "Configure ClassicSpeech literal text transformations before speech reaches the synthesizer."
 msgstr "Configura las transformaciones de texto literal de ClassicSpeech antes de que la voz llegue al sintetizador."
 
@@ -630,7 +630,7 @@ msgstr "Configura los anuncios de apertura y cierre de menú, enfoque de barra d
 msgid "Configure native NVDA Browse Mode behavior. These settings write to NVDA's virtualBuffers configuration."
 msgstr "Configura el comportamiento nativo del Modo Exploración de NVDA. Estos ajustes escriben en la configuración de virtualBuffers (búferes virtuales) de NVDA."
 
-#: _speech_core/settings/number_processing_panel.py:101
+#: _speech_core/settings/number_processing_panel.py:102
 msgid "Configure opt-in ClassicSpeech handling for standalone numbers. Currency, dates, times, and phone-like strings are preserved by default."
 msgstr "Configura el procesamiento opcional de ClassicSpeech para números independientes. Por defecto se conservan las divisas, fechas, horas y cadenas similares a teléfonos."
 
@@ -646,7 +646,7 @@ msgstr "Configura los anuncios nativos de documentFormatting (formateado de docu
 msgid "Content information landmark"
 msgstr ""
 
-#: classicSpeech.py:1833
+#: classicSpeech.py:1839
 msgid "Copies the current ClassicSpeech history item to the clipboard"
 msgstr "Copia el elemento actual del historial de ClassicSpeech al portapapeles"
 
@@ -658,19 +658,19 @@ msgstr "Error al copiar"
 msgid "Copy scheme"
 msgstr ""
 
-#: classicSpeech.py:1848
+#: classicSpeech.py:1854
 msgid "Could not open speech history"
 msgstr "No se pudo abrir el historial de voz"
 
-#: _speech_core/settings/text/panel.py:51
+#: _speech_core/settings/text/panel.py:52
 msgid "Count repeated characters and spaces"
 msgstr "Contar caracteres y espacios repetidos"
 
-#: _speech_core/settings/number_processing_panel.py:159
+#: _speech_core/settings/number_processing_panel.py:160
 msgid "Currency processing"
 msgstr "Procesamiento de divisas"
 
-#: _speech_core/settings/number_processing_panel.py:152
+#: _speech_core/settings/number_processing_panel.py:153
 msgid "Currency processing:"
 msgstr "Procesamiento de divisas:"
 
@@ -678,15 +678,15 @@ msgstr "Procesamiento de divisas:"
 msgid "Custom notification message: {display}"
 msgstr "Mensaje de notificación personalizado: {display}"
 
-#: _speech_core/settings/number_processing_panel.py:85
+#: _speech_core/settings/number_processing_panel.py:86
 msgid "Day month year"
 msgstr "Día mes año"
 
-#: classicSpeech.py:1884
+#: classicSpeech.py:1890
 msgid "Default button {name}"
 msgstr "Botón predeterminado {name}"
 
-#: classicSpeech.py:1878
+#: classicSpeech.py:1884
 msgid "Default button {name}, by appearance"
 msgstr ""
 
@@ -722,7 +722,7 @@ msgstr "Diálogos"
 msgid "Do not speak the announcement (sound only)"
 msgstr ""
 
-#: classicSpeech.py:2035
+#: classicSpeech.py:2041
 msgid "Do you really want to reset all ClassicSpeech settings?\n\nThis deletes every ClassicSpeech setting, voice profile and speech and sound scheme, including the sounds copied into your schemes, and puts back the NVDA settings ClassicSpeech changed. To keep your schemes or voice profiles, export them first. You can't undo a reset.\n\nNVDA saves its configuration after the reset."
 msgstr ""
 
@@ -742,7 +742,7 @@ msgstr ""
 msgid "Document information"
 msgstr "Información del documento"
 
-#: _speech_core/settings/number_processing_panel.py:63
+#: _speech_core/settings/number_processing_panel.py:64
 msgid "Dollars and cents"
 msgstr "Dólares y centavos"
 
@@ -778,7 +778,7 @@ msgstr ""
 msgid "Edit fields"
 msgstr "Cuadros de edición"
 
-#: _speech_core/settings/number_processing_panel.py:48
+#: _speech_core/settings/number_processing_panel.py:49
 msgid "Eight or more digits"
 msgstr "Ocho o más dígitos"
 
@@ -846,7 +846,7 @@ msgstr "Fi&guras"
 msgid "Figures"
 msgstr ""
 
-#: _speech_core/settings/number_processing_panel.py:45
+#: _speech_core/settings/number_processing_panel.py:46
 msgid "Five or more digits"
 msgstr "Cinco o más dígitos"
 
@@ -878,7 +878,7 @@ msgstr "Atrib&utos de fuente"
 msgid "Font name changes (any font)"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:736
+#: _speech_core/settings/schemes_panel.py:739
 msgid "Font name to add:"
 msgstr ""
 
@@ -886,7 +886,7 @@ msgstr ""
 msgid "Font size changes (any size)"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:737
+#: _speech_core/settings/schemes_panel.py:740
 msgid "Font size in points to add (for example 13 or 10.5):"
 msgstr ""
 
@@ -922,15 +922,15 @@ msgstr "Ma&rcos"
 msgid "Frames"
 msgstr "Marcos"
 
-#: _speech_core/settings/number_processing_panel.py:78
+#: _speech_core/settings/number_processing_panel.py:79
 msgid "Full"
 msgstr "Completo"
 
-#: _speech_core/settings/number_processing_panel.py:38
+#: _speech_core/settings/number_processing_panel.py:39
 msgid "Full numbers"
 msgstr "Números completos"
 
-#: classicSpeech.py:1503
+#: classicSpeech.py:1509
 msgid "General Settings..."
 msgstr "Configuración General..."
 
@@ -974,7 +974,7 @@ msgstr "Gráficos"
 msgid "Graphics without a label"
 msgstr ""
 
-#: _speech_core/settings/number_processing_panel.py:56
+#: _speech_core/settings/number_processing_panel.py:57
 msgid "Grouped digits"
 msgstr "Dígitos agrupados"
 
@@ -1178,11 +1178,11 @@ msgstr ""
 msgid "List bullets and numbers"
 msgstr ""
 
-#: _speech_core/settings/text/panel.py:126
+#: _speech_core/settings/text/panel.py:127
 msgid "List item state reporting"
 msgstr "Reporte del estado del elemento de lista"
 
-#: _speech_core/settings/text/panel.py:119
+#: _speech_core/settings/text/panel.py:120
 msgid "List item state reporting:"
 msgstr "Reporte del estado del elemento de lista:"
 
@@ -1254,19 +1254,19 @@ msgstr "Notificaciones de Microsoft Edge"
 msgid "Misc"
 msgstr "Miscelánea"
 
-#: _speech_core/settings/text/panel.py:152
+#: _speech_core/settings/text/panel.py:153
 msgid "Modes 3, 4, 5, 6, and All do not report repeated spaces. Count repeated characters and spaces reports space runs, which can help with indentation."
 msgstr "Los modos 3, 4, 5, 6 y Todos no reportan espacios repetidos. Contar caracteres y espacios repetidos reporta las secuencias de espacios, lo que puede ayudar con la sangría."
 
-#: _speech_core/settings/number_processing_panel.py:84
+#: _speech_core/settings/number_processing_panel.py:85
 msgid "Month day year"
 msgstr "Mes día año"
 
-#: classicSpeech.py:1826
+#: classicSpeech.py:1832
 msgid "Moves to the newest ClassicSpeech history item"
 msgstr "Mueve al elemento más reciente del historial de ClassicSpeech"
 
-#: classicSpeech.py:1819
+#: classicSpeech.py:1825
 msgid "Moves to the oldest ClassicSpeech history item"
 msgstr "Mueve al elemento más antiguo del historial de ClassicSpeech"
 
@@ -1294,15 +1294,15 @@ msgstr ""
 msgid "NVDA exits"
 msgstr ""
 
-#: _speech_core/settings/constants.py:66 _speech_core/settings/number_processing_panel.py:32 _speech_core/settings/text/panel.py:35 _speech_core/settings/text/panel.py:45
+#: _speech_core/settings/constants.py:66 _speech_core/settings/number_processing_panel.py:33 _speech_core/settings/text/panel.py:36 _speech_core/settings/text/panel.py:46
 msgid "NVDA native"
 msgstr "Nativo de NVDA"
 
-#: _speech_core/settings/number_processing_panel.py:223
+#: _speech_core/settings/number_processing_panel.py:224
 msgid "NVDA native is the safe default and leaves numbers unchanged for NVDA and the active synthesizer. Threshold digit spelling only rewrites standalone integer strings at the selected length or longer. Phone number processing handles common U.S.-style phone numbers as grouped digits when enabled. Friendly toll-free prefixes say numbers like 1-800 as one eight hundred. Currency processing can say simple dollar amounts as dollars and cents for synths that do not. Ordinal processing can say standalone tokens such as 1st and 22nd as words. ISO year-first recognition handles strict four-digit year-first dates such as 2026-09-05 without changing the selected numeric date format. When Windows locale is enabled, unsupported Windows date formats fall back to the selected numeric date format. Currency, times, non-phone codes, and alphanumeric strings are left unchanged."
 msgstr "Nativo de NVDA es el valor seguro predeterminado y deja los números sin cambios para NVDA y el sintetizador activo. El deletreo de dígitos por umbral solo reescribe cadenas de enteros independientes en la longitud seleccionada o mayor. El procesamiento de números de teléfono maneja números de teléfono comunes de estilo EE. UU. como dígitos agrupados cuando está activado. Los prefijos gratuitos amigables dicen números como 1-800 como un ocho cientos. El procesamiento de divisas puede decir importes simples en dólares como dólares y centavos para sintetizadores que no lo hacen. El procesamiento de ordinales puede decir tokens independientes como 1st (primero) y 22nd (vigésimo-segundo) como palabras. El reconocimiento de año primero ISO maneja fechas estrictas de cuatro dígitos con el año primero como 2026-09-05 sin cambiar el formato de fecha numérico seleccionado. Cuando la configuración regional de Windows está habilitada, los formatos de fecha de Windows no compatibles recurren al formato de fecha numérico seleccionado. Divisas, horas, códigos no telefónicos y cadenas alfanuméricas no se modifican."
 
-#: _speech_core/linda.py:69
+#: _speech_core/linda.py:70
 msgid "NVDA native is the safe default and leaves numbers unchanged for NVDA and the active synthesizer. Threshold digit spelling only rewrites standalone integer strings at the selected length or longer. Phone number processing handles common U.S.-style phone numbers as grouped digits when enabled. Friendly toll-free prefixes say numbers like 1-800 as one eight hundred. Currency processing can say simple dollar amounts as dollars and cents for synths that do not. Ordinal processing can say standalone tokens such as 1st and 22nd as words. ISO year-first recognition handles strict four-digit year-first dates such as 2026-09-05 without changing the selected numeric date format. When the computer's language settings are used, date formats ClassicSpeech doesn't know fall back to the selected numeric date format. Currency, times, non-phone codes, and alphanumeric strings are left unchanged."
 msgstr "Nativo de NVDA es el valor seguro predeterminado y deja los números sin cambios para NVDA y el sintetizador activo. El deletreo de dígitos por umbral solo reescribe cadenas de enteros independientes en la longitud seleccionada o mayor. El procesamiento de números de teléfono maneja números de teléfono comunes de estilo EE. UU. como dígitos agrupados cuando está activado. Los prefijos gratuitos amigables dicen números como 1-800 como un ocho cientos. El procesamiento de divisas puede decir importes simples en dólares como dólares y centavos para sintetizadores que no lo hacen. El procesamiento de ordinales puede decir tokens independientes como 1st (primero) y 22nd (vigésimo-segundo) como palabras. El reconocimiento de año primero ISO maneja fechas estrictas de cuatro dígitos con el año primero como 2026-09-05 sin cambiar el formato de fecha numérico seleccionado. Cuando se usa la configuración de idioma del equipo, los formatos de fecha que ClassicSpeech no conoce recurren al formato de fecha numérico seleccionado. Divisas, horas, códigos no telefónicos y cadenas alfanuméricas no se modifican."
 
@@ -1354,11 +1354,11 @@ msgstr "Objeto del navegador"
 msgid "Ne&w scheme..."
 msgstr ""
 
-#: _speech_core/settings/text/panel.py:88
+#: _speech_core/settings/text/panel.py:89
 msgid "New line message"
 msgstr "Mensaje de nueva línea"
 
-#: _speech_core/settings/text/panel.py:83
+#: _speech_core/settings/text/panel.py:84
 msgid "New line message:"
 msgstr "Mensaje de nueva línea:"
 
@@ -1370,19 +1370,19 @@ msgstr ""
 msgid "No additional delay"
 msgstr "Sin retraso adicional"
 
-#: classicSpeech.py:1871 classicSpeech.py:1898
+#: classicSpeech.py:1877 classicSpeech.py:1904
 msgid "No default button"
 msgstr "Sin botón predeterminado"
 
-#: classicSpeech.py:1868
+#: classicSpeech.py:1874
 msgid "No default button found. Turn off Screen Curtain so ClassicSpeech can check how the buttons look."
 msgstr ""
 
-#: classicSpeech.py:1883
+#: classicSpeech.py:1889
 msgid "No default button known. Enter presses {name}"
 msgstr ""
 
-#: classicSpeech.py:1803
+#: classicSpeech.py:1809
 msgid "No focus"
 msgstr "Sin foco"
 
@@ -1438,7 +1438,7 @@ msgstr ""
 msgid "No longer underlined"
 msgstr ""
 
-#: classicSpeech.py:1786 classicSpeech.py:1796
+#: classicSpeech.py:1792 classicSpeech.py:1802
 msgid "No object"
 msgstr "Sin objeto"
 
@@ -1454,31 +1454,31 @@ msgstr "Sin historial de voz"
 msgid "Notify when page is ready"
 msgstr "Notificar cuando la página esté lista"
 
-#: _speech_core/settings/dialog.py:76 _speech_core/settings/number_processing_panel.py:100
+#: _speech_core/settings/dialog.py:76 _speech_core/settings/number_processing_panel.py:101
 msgid "Number Processing"
 msgstr "Procesamiento de Números"
 
-#: _speech_core/settings/number_processing_panel.py:112
+#: _speech_core/settings/number_processing_panel.py:113
 msgid "Number processing"
 msgstr "Procesamiento de números"
 
-#: _speech_core/settings/number_processing_panel.py:105
+#: _speech_core/settings/number_processing_panel.py:106
 msgid "Number processing:"
 msgstr "Procesamiento de números:"
 
-#: _speech_core/settings/number_processing_panel.py:198
+#: _speech_core/settings/number_processing_panel.py:199
 msgid "Numeric date format"
 msgstr "Formato de fecha numérico"
 
-#: _speech_core/settings/number_processing_panel.py:191
+#: _speech_core/settings/number_processing_panel.py:192
 msgid "Numeric date format:"
 msgstr "Formato de fecha numérico:"
 
-#: _speech_core/settings/number_processing_panel.py:185
+#: _speech_core/settings/number_processing_panel.py:186
 msgid "Numeric date processing"
 msgstr "Procesamiento de fecha numérico"
 
-#: _speech_core/settings/number_processing_panel.py:178
+#: _speech_core/settings/number_processing_panel.py:179
 msgid "Numeric date processing:"
 msgstr "Procesamiento de fecha numérico:"
 
@@ -1498,11 +1498,11 @@ msgstr ""
 msgid "Object types (control types and roles)"
 msgstr ""
 
-#: _speech_core/settings/constants.py:15 _speech_core/settings/constants.py:57 _speech_core/settings/constants.py:85 _speech_core/settings/text/panel.py:27 _speech_core/settings/verbosity_panel.py:100
+#: _speech_core/settings/constants.py:15 _speech_core/settings/constants.py:57 _speech_core/settings/constants.py:85 _speech_core/settings/text/panel.py:28 _speech_core/settings/verbosity_panel.py:100
 msgid "Off"
 msgstr "Desactivado"
 
-#: _speech_core/linda.py:83
+#: _speech_core/linda.py:84
 msgid "On Linux a new version of ClassicSpeech comes as a new package. Update the package the way you installed it. Then start Add ClassicSpeech to Linda from the menu, and restart Linda. Your ClassicSpeech settings are kept."
 msgstr "En Linux, una nueva versión de ClassicSpeech llega como un paquete nuevo. Actualice el paquete de la misma forma en que lo instaló. Después inicie Add ClassicSpeech to Linda desde el menú y reinicie Linda. Su configuración de ClassicSpeech se conserva."
 
@@ -1514,39 +1514,39 @@ msgstr ""
 msgid "Open schemes folder"
 msgstr ""
 
-#: classicSpeech.py:1633
+#: classicSpeech.py:1639
 msgid "Opens ClassicSpeech Speech and Sound Schemes"
 msgstr ""
 
-#: classicSpeech.py:1626
+#: classicSpeech.py:1632
 msgid "Opens ClassicSpeech Voice Profiles"
 msgstr "Abre los Perfiles de Voz de ClassicSpeech"
 
-#: classicSpeech.py:1619
+#: classicSpeech.py:1625
 msgid "Opens ClassicSpeech Web / Browse Mode Settings"
 msgstr "Abre las Configuraciones de ClassicSpeech para Web / Modo Exploración"
 
-#: classicSpeech.py:1612
+#: classicSpeech.py:1618
 msgid "Opens ClassicSpeech settings"
 msgstr "Abre las configuraciones de ClassicSpeech"
 
-#: classicSpeech.py:1840
+#: classicSpeech.py:1846
 msgid "Opens the ClassicSpeech history dialog"
 msgstr "Abre el diálogo del historial de ClassicSpeech"
 
-#: classicSpeech.py:1640
+#: classicSpeech.py:1646
 msgid "Opens the ClassicSpeech user guide"
 msgstr ""
 
-#: _speech_core/settings/number_processing_panel.py:172
+#: _speech_core/settings/number_processing_panel.py:173
 msgid "Ordinal processing"
 msgstr "Procesamiento de ordinales"
 
-#: _speech_core/settings/number_processing_panel.py:165
+#: _speech_core/settings/number_processing_panel.py:166
 msgid "Ordinal processing:"
 msgstr "Procesamiento de ordinales:"
 
-#: _speech_core/settings/number_processing_panel.py:70
+#: _speech_core/settings/number_processing_panel.py:71
 msgid "Ordinals as words"
 msgstr "Ordinales como palabras"
 
@@ -1570,7 +1570,7 @@ msgstr ""
 msgid "Page ready message:"
 msgstr "Mensaje de página lista:"
 
-#: classicSpeech.py:1758 classicSpeech.py:1763
+#: classicSpeech.py:1764 classicSpeech.py:1769
 msgid "Page summary is not available here."
 msgstr "El resumen de página no está disponible aquí."
 
@@ -1582,7 +1582,7 @@ msgstr "Resumen al cargar página:"
 msgid "Pages and spacing"
 msgstr "Páginas y espaciado"
 
-#: _speech_core/settings/number_processing_panel.py:37
+#: _speech_core/settings/number_processing_panel.py:38
 msgid "Pairs"
 msgstr "Pares"
 
@@ -1602,11 +1602,11 @@ msgstr "Ubicación de pausa"
 msgid "Pause placement:"
 msgstr "Ubicación de pausa:"
 
-#: _speech_core/settings/number_processing_panel.py:138
+#: _speech_core/settings/number_processing_panel.py:139
 msgid "Phone number processing"
 msgstr "Procesamiento de números de teléfono"
 
-#: _speech_core/settings/number_processing_panel.py:131
+#: _speech_core/settings/number_processing_panel.py:132
 msgid "Phone number processing:"
 msgstr "Procesamiento de números de teléfono:"
 
@@ -1658,7 +1658,7 @@ msgstr ""
 msgid "Read edit field contents when focused"
 msgstr ""
 
-#: _speech_core/settings/number_processing_panel.py:206 _speech_core/settings/number_processing_panel.py:208
+#: _speech_core/settings/number_processing_panel.py:207 _speech_core/settings/number_processing_panel.py:209
 msgid "Recognize ISO year-first dates"
 msgstr "Reconocer fechas con el año primero (ISO)"
 
@@ -1718,11 +1718,11 @@ msgstr "Renombrar\tF2"
 msgid "Rename scheme"
 msgstr ""
 
-#: _speech_core/settings/text/panel.py:143
+#: _speech_core/settings/text/panel.py:144
 msgid "Repeated characters"
 msgstr "Caracteres repetidos"
 
-#: _speech_core/settings/text/panel.py:136
+#: _speech_core/settings/text/panel.py:137
 msgid "Repeated characters:"
 msgstr "Caracteres repetidos:"
 
@@ -1746,15 +1746,15 @@ msgstr "Reportar cam&bios de formato después del cursor (puede causar retraso)"
 msgid "Report transparent color values"
 msgstr "Reportar valores de colores transparentes"
 
-#: classicSpeech.py:1750
+#: classicSpeech.py:1756
 msgid "Reports selected Browse Mode element counts for the current page"
 msgstr "Reporta los recuentos de elementos seleccionados del Modo Exploración para la página actual"
 
-#: classicSpeech.py:1509
+#: classicSpeech.py:1515
 msgid "Reset All ClassicSpeech Settings..."
 msgstr ""
 
-#: classicSpeech.py:2026
+#: classicSpeech.py:2032
 msgid "Reset ClassicSpeech"
 msgstr ""
 
@@ -1798,7 +1798,7 @@ msgstr "¿Restablecer el perfil {profile} a sus valores predeterminados ahora?\n
 msgid "Reset token editor settings to defaults now?\n\nThis will immediately clear all global token renames and muted labels, and restore the default token order.\n\nCancel will not undo this reset.\n\nChoose Yes to reset now, or No to keep your current settings."
 msgstr "¿Restablecer la configuración del editor de tokens a los valores predeterminados ahora?\n\nEsto borrará inmediatamente todos los renombres de tokens globales y etiquetas silenciadas, y restaurará el orden de tokens predeterminado.\n\nCancelar no deshará este restablecimiento.\n\nElige Sí para restablecer ahora, o No para mantener tu configuración actual."
 
-#: classicSpeech.py:1650
+#: classicSpeech.py:1656
 msgid "Resets all ClassicSpeech settings and restores the NVDA settings it changed"
 msgstr ""
 
@@ -1810,11 +1810,11 @@ msgstr ""
 msgid "Restore native message\tDelete"
 msgstr "Restaurar mensaje nativo\tSuprimir"
 
-#: classicSpeech.py:1812
+#: classicSpeech.py:1818
 msgid "Reviews the next ClassicSpeech history item"
 msgstr "Revisa el siguiente elemento del historial de ClassicSpeech"
 
-#: classicSpeech.py:1805
+#: classicSpeech.py:1811
 msgid "Reviews the previous ClassicSpeech history item"
 msgstr "Revisa el elemento anterior del historial de ClassicSpeech"
 
@@ -1838,19 +1838,19 @@ msgstr ""
 msgid "Same page links"
 msgstr ""
 
-#: _speech_core/settings/text/panel.py:39
+#: _speech_core/settings/text/panel.py:40
 msgid "Say both"
 msgstr "Decir ambos"
 
-#: _speech_core/settings/text/panel.py:37
+#: _speech_core/settings/text/panel.py:38
 msgid "Say none"
 msgstr "No decir ninguno"
 
-#: _speech_core/settings/text/panel.py:36
+#: _speech_core/settings/text/panel.py:37
 msgid "Say not selected"
 msgstr "Decir no seleccionado"
 
-#: _speech_core/settings/text/panel.py:38
+#: _speech_core/settings/text/panel.py:39
 msgid "Say selected"
 msgstr "Decir seleccionado"
 
@@ -1862,7 +1862,7 @@ msgstr ""
 msgid "Scheme name:"
 msgstr ""
 
-#: classicSpeech.py:1693
+#: classicSpeech.py:1699
 msgid "Scheme {name}"
 msgstr ""
 
@@ -1906,7 +1906,7 @@ msgstr "Separadores"
 msgid "Set custom message\tF2"
 msgstr "Establecer mensaje personalizado\tF2"
 
-#: _speech_core/settings/number_processing_panel.py:47
+#: _speech_core/settings/number_processing_panel.py:48
 msgid "Seven or more digits"
 msgstr "Siete o más dígitos"
 
@@ -1918,19 +1918,19 @@ msgstr "Formato de atajos"
 msgid "Shortcut formatting:"
 msgstr "Formato de atajos:"
 
-#: _speech_core/settings/number_processing_panel.py:36
+#: _speech_core/settings/number_processing_panel.py:37
 msgid "Single digits"
 msgstr "Dígitos individuales"
 
-#: _speech_core/settings/number_processing_panel.py:46
+#: _speech_core/settings/number_processing_panel.py:47
 msgid "Six or more digits"
 msgstr "Seis o más dígitos"
 
-#: _speech_core/settings/number_processing_panel.py:77
+#: _speech_core/settings/number_processing_panel.py:78
 msgid "Some"
 msgstr "Algunos"
 
-#: classicSpeech.py:2069
+#: classicSpeech.py:2075
 msgid "Some files could not be deleted. Delete this folder yourself: {folder}"
 msgstr ""
 
@@ -1962,15 +1962,15 @@ msgstr ""
 msgid "Speak hotkeys in"
 msgstr ""
 
-#: _speech_core/settings/number_processing_panel.py:125
+#: _speech_core/settings/number_processing_panel.py:126
 msgid "Speak single digits if number contains"
 msgstr "Decir dígitos simples si el número contiene"
 
-#: _speech_core/settings/number_processing_panel.py:118
+#: _speech_core/settings/number_processing_panel.py:119
 msgid "Speak single digits if number contains:"
 msgstr "Decir dígitos simples si el número contiene:"
 
-#: classicSpeech.py:1767
+#: classicSpeech.py:1773
 msgid "Speaks the current object. Press twice quickly to spell and copy it"
 msgstr "Verbaliza el objeto actual. Pulsa dos veces rápido para deletrear y copiarlo"
 
@@ -1994,19 +1994,19 @@ msgstr "Historial de Voz"
 msgid "Speech Timing"
 msgstr "Sincronización de Voz"
 
-#: _speech_core/settings/schemes_dialog.py:263 _speech_core/settings/schemes_dialog.py:280 _speech_core/settings/schemes_panel.py:481 _speech_core/settings/schemes_panel.py:619
+#: _speech_core/settings/schemes_dialog.py:263 _speech_core/settings/schemes_dialog.py:280 _speech_core/settings/schemes_panel.py:481 _speech_core/settings/schemes_panel.py:622
 msgid "Speech and Sound Schemes"
 msgstr ""
 
-#: classicSpeech.py:1506
+#: classicSpeech.py:1512
 msgid "Speech and Sound Schemes..."
 msgstr ""
 
-#: classicSpeech.py:1682
+#: classicSpeech.py:1688
 msgid "Speech and sound schemes off"
 msgstr ""
 
-#: classicSpeech.py:1682
+#: classicSpeech.py:1688
 msgid "Speech and sound schemes on"
 msgstr ""
 
@@ -2030,19 +2030,19 @@ msgstr "Interrupción de voz para la tecla Intro"
 msgid "Speech interrupt for typed characters"
 msgstr "Interrupción de voz para caracteres escritos"
 
-#: _speech_core/settings/text/panel.py:113
+#: _speech_core/settings/text/panel.py:114
 msgid "Spell alphanumeric data"
 msgstr "Deletrear datos alfanuméricos"
 
-#: _speech_core/settings/text/panel.py:106
+#: _speech_core/settings/text/panel.py:107
 msgid "Spell alphanumeric data:"
 msgstr "Deletrear datos alfanuméricos:"
 
-#: _speech_core/settings/text/panel.py:28
+#: _speech_core/settings/text/panel.py:29
 msgid "Spell mixed letters and numbers"
 msgstr "Deletrear letras y números mezclados"
 
-#: _speech_core/settings/text/panel.py:29
+#: _speech_core/settings/text/panel.py:30
 msgid "Spell mixed letters and numbers phonetically"
 msgstr "Deletrear letras y números mezclados fonéticamente"
 
@@ -2058,7 +2058,7 @@ msgstr "E&rrores de ortografía o gramática"
 msgid "Spelling or grammar error"
 msgstr ""
 
-#: _speech_core/settings/text/panel.py:94
+#: _speech_core/settings/text/panel.py:95
 msgid "Split mixed-case words, such as SayAll into Say All"
 msgstr "Dividir palabras con mayúsculas y minúsculas mezcladas, como SayAll en Say All"
 
@@ -2102,7 +2102,7 @@ msgstr ""
 msgid "Style changes (any style)"
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:738
+#: _speech_core/settings/schemes_panel.py:741
 msgid "Style name to add, as NVDA reports it (for example Heading 1 or Quote):"
 msgstr ""
 
@@ -2130,11 +2130,11 @@ msgstr ""
 msgid "Suppress"
 msgstr "Suprimir"
 
-#: _speech_core/settings/text/panel.py:101
+#: _speech_core/settings/text/panel.py:102
 msgid "Suppress dashes inside words, such as sister-in-law"
 msgstr "Suprimir guiones dentro de palabras, como cuñado (sister-in-law)"
 
-#: classicSpeech.py:1687
+#: classicSpeech.py:1693
 msgid "Switches to the next ClassicSpeech speech and sound scheme"
 msgstr ""
 
@@ -2170,7 +2170,7 @@ msgstr ""
 msgid "Tables"
 msgstr "Tablas"
 
-#: _speech_core/settings/dialog.py:75 _speech_core/settings/text/panel.py:65
+#: _speech_core/settings/dialog.py:75 _speech_core/settings/text/panel.py:66
 msgid "Text Processing"
 msgstr "Procesamiento de Texto"
 
@@ -2250,7 +2250,7 @@ msgstr ""
 msgid "The schemes folder could not be opened. It is {path}."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:618
+#: _speech_core/settings/schemes_panel.py:621
 msgid "The sound file could not be found:\n{path}"
 msgstr ""
 
@@ -2298,7 +2298,7 @@ msgstr ""
 msgid "This release has no notes."
 msgstr ""
 
-#: _speech_core/settings/schemes_panel.py:544
+#: _speech_core/settings/schemes_panel.py:546
 msgid "This synthesizer exposes no editable settings."
 msgstr ""
 
@@ -2322,7 +2322,7 @@ msgstr "Principio del historial de voz"
 msgid "Turning the speech hook off leaves ClassicSpeech commands available, but lets NVDA speech pass through without ClassicSpeech processing."
 msgstr "Desactivar el hook de voz deja disponibles las órdenes de ClassicSpeech, pero permite que la voz de NVDA pase sin ser procesada por ClassicSpeech."
 
-#: classicSpeech.py:1675
+#: classicSpeech.py:1681
 msgid "Turns ClassicSpeech speech and sound schemes on or off"
 msgstr ""
 
@@ -2346,7 +2346,7 @@ msgstr "Reactivar sonido"
 msgid "Use &screen layout (when supported)"
 msgstr "Usar diseño de &pantalla (cuando sea compatible)"
 
-#: _speech_core/settings/number_processing_panel.py:214 _speech_core/settings/number_processing_panel.py:216
+#: _speech_core/settings/number_processing_panel.py:215 _speech_core/settings/number_processing_panel.py:217
 msgid "Use Windows locale for date format"
 msgstr "Usar configuración regional de Windows para formato de fecha"
 
@@ -2354,7 +2354,7 @@ msgstr "Usar configuración regional de Windows para formato de fecha"
 msgid "Use a custom &voice for this item"
 msgstr ""
 
-#: _speech_core/settings/number_processing_panel.py:146 _speech_core/settings/number_processing_panel.py:148
+#: _speech_core/settings/number_processing_panel.py:147 _speech_core/settings/number_processing_panel.py:149
 msgid "Use friendly toll-free prefixes"
 msgstr "Usar prefijos gratuitos amigables"
 
@@ -2362,7 +2362,7 @@ msgstr "Usar prefijos gratuitos amigables"
 msgid "Use global"
 msgstr "Usar global"
 
-#: _speech_core/linda.py:58
+#: _speech_core/linda.py:59
 msgid "Use the computer's language settings for date format"
 msgstr "Usar la configuración de idioma del equipo para el formato de fecha"
 
@@ -2382,7 +2382,7 @@ msgstr ""
 msgid "Visited links"
 msgstr ""
 
-#: classicSpeech.py:1505
+#: classicSpeech.py:1511
 msgid "Voice Profiles..."
 msgstr "Perfiles de Voz..."
 
@@ -2390,11 +2390,11 @@ msgstr "Perfiles de Voz..."
 msgid "Voice profiles"
 msgstr "Perfiles de voz"
 
-#: _speech_core/settings/schemes_panel.py:593
+#: _speech_core/settings/schemes_panel.py:596
 msgid "Wave files (*.wav)|*.wav"
 msgstr ""
 
-#: classicSpeech.py:1504
+#: classicSpeech.py:1510
 msgid "Web / Browse Mode Settings..."
 msgstr "Configuraciones de Web / Modo Exploración..."
 
@@ -2482,7 +2482,7 @@ msgstr ""
 msgid "Which shortcuts to speak"
 msgstr "Qué atajos decir"
 
-#: _speech_core/settings/schemes_panel.py:739
+#: _speech_core/settings/schemes_panel.py:742
 msgid "Window class name to add:"
 msgstr ""
 
@@ -2494,7 +2494,7 @@ msgstr ""
 msgid "Window classes"
 msgstr ""
 
-#: _speech_core/settings/number_processing_panel.py:86
+#: _speech_core/settings/number_processing_panel.py:87
 msgid "Year month day"
 msgstr "Año mes día"
 
@@ -2594,7 +2594,7 @@ msgstr ""
 msgid "table"
 msgstr "tabla"
 
-#: classicSpeech.py:1873
+#: classicSpeech.py:1879
 msgid "unknown"
 msgstr "desconocido"
 
@@ -2606,7 +2606,7 @@ msgstr ""
 msgid "voice on {engine}"
 msgstr ""
 
-#: classicSpeech.py:2064
+#: classicSpeech.py:2070
 msgid "{count} NVDA settings were left as they are, because they were changed in NVDA's own settings after ClassicSpeech last changed them."
 msgstr ""
 

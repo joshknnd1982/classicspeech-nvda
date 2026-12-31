@@ -13,6 +13,7 @@ imports of modules NVDA doesn't ship.
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import datetime
 import functools
 import importlib
@@ -351,6 +352,35 @@ def screen_capture():
 	return from_picture
 
 
+def _shadow_of(window):
+	"""The width of the shadow a program draws around its own window: left, right, top and bottom."""
+	windows = _module("linuxPlatform.x11Windows")
+	with windows._lock:
+		connection = windows._connection()
+		extents = windows._window(connection, window).get_full_property(
+			connection.intern_atom("_GTK_FRAME_EXTENTS"), _module("Xlib.Xatom").CARDINAL)
+	return tuple(extents.value) if extents is not None and len(extents.value) == 4 else (0, 0, 0, 0)
+
+
+def place_on_screen(obj):
+	"""The left, top, width and height of ``obj``, or None.
+
+	A program made with GTK 4 knows only where it is in its window, so in an X session the
+	window's own place is added. In a Wayland session all places are in the window.
+	"""
+	node = _node(obj)
+	if node is None or _module("linuxPlatform.displayServer").isWayland() or _client().toolkit(node) != "GTK":
+		return obj.location
+	place = _client().windowExtents(node)
+	windows = _module("linuxPlatform.x11Windows")
+	window = windows.activeWindow()
+	origin = windows.location(window) if window else None
+	if place is None or origin is None:
+		return None
+	left, _right, top, _bottom = _shadow_of(window)
+	return origin[0] + left + place[0], origin[1] + top + place[1], place[2], place[3]
+
+
 def pointer_position():
 	"""Where the mouse pointer is, or None."""
 	try:
@@ -369,6 +399,31 @@ _WX_NAMES = frozenset({
 
 def _plain(label) -> str:
 	return str(label or "").replace("&", "").strip().rstrip(":").strip()
+
+
+def _atk():
+	"""The calls of ATK, GTK's side of the accessibility bus, that Linda has no use for herself."""
+	atk = ctypes.CDLL("libatk-1.0.so.0")
+	atk.atk_object_set_description.argtypes = (ctypes.c_void_p, ctypes.c_char_p)
+	atk.atk_object_set_description.restype = None
+	atk.atk_object_remove_relationship.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p)
+	return atk
+
+
+def _accessible_of(gtk, widget):
+	return gtk._functions["gtk_widget_get_accessible"](widget)
+
+
+def _part_from_panels(gtk, atk, texts, panels):
+	"""Take away a text's place as the name of the panel after it, which wx on Linux gives it.
+
+	The whole text would be spoken each time the focus comes into the panel. On Windows it is not.
+	"""
+	for label in texts:
+		panel = gtk.mnemonicWidget(label)
+		if panel in panels:
+			gtk.setMnemonicWidget(label, None)
+			atk.atk_object_remove_relationship(_accessible_of(gtk, panel), gtk._labelledBy, _accessible_of(gtk, label))
 
 
 def name_controls(window):
@@ -391,9 +446,8 @@ def name_controls(window):
 			return
 		try:
 			own_gui = _module("linuxPlatform.ownGui")
-			own_gui._repairLabels(window)
 			gtk = own_gui._gtkCalls()
-			texts = {}
+			texts, labels, panels = {}, [], set()
 			controls = []
 			pending = list(window.GetChildren())
 			while pending:
@@ -401,21 +455,82 @@ def name_controls(window):
 				pending.extend(control.GetChildren())
 				if isinstance(control, wx.StaticText):
 					texts.setdefault(_plain(control.GetLabel()), control)
+					if gtk.isLabel(own_gui._widget(control)):
+						labels.append(own_gui._widget(control))
+				elif isinstance(control, (wx.Panel, wx.ScrolledWindow)):
+					panels.add(own_gui._widget(control))
 				elif isinstance(control, named_kinds) and control.GetName() not in _WX_NAMES:
 					controls.append(control)
+			_part_from_panels(gtk, _atk(), labels, panels)
+			own_gui._repairLabels(window)
 			for control in controls:
 				name = _plain(control.GetName())
 				if name in texts:
 					own_gui._labelControl(texts[name], control)
-				elif not isinstance(control, (wx.Choice, wx.ComboBox)):
-					# GTK names these two by their choice, which Linda reads as their value.
-					gtk.setAccessibleName(gtk.control(own_gui._widget(control)), name)
+				if name not in texts or isinstance(control.GetParent(), wx.StaticBox):
+					# In a group box Linda takes a read-only field for its only one, and names it after the box.
+					# GTK names the last two kinds by their choice, which Linda reads as their value.
+					if not isinstance(control, (wx.Choice, wx.ComboBox)):
+						gtk.setAccessibleName(gtk.control(own_gui._widget(control)), name)
 		except Exception:
 			_log().debugWarning("ClassicSpeech: naming the controls of a window failed", exc_info=True)
 
+	def once_idle(event):
+		event.Skip()
+		window.Unbind(wx.EVT_IDLE, handler=once_idle)
+		wx.CallAfter(name_now)
+
 	name_now()
-	# wx pairs texts and controls once more as GTK first shows them, after this returns.
+	# wx pairs texts and controls once more as GTK first shows them, after this returns, and
+	# again when it is next idle.
 	wx.CallAfter(name_now)
+	window.Bind(wx.EVT_IDLE, once_idle)
+
+
+def describe_panel(panel, title, description):
+	"""Give a settings page its name and what it is for, spoken when the focus comes into it."""
+	try:
+		own_gui = _module("linuxPlatform.ownGui")
+		gtk = own_gui._gtkCalls()
+		widget = own_gui._widget(panel)
+		gtk.setAccessibleName(widget, title)
+		_atk().atk_object_set_description(_accessible_of(gtk, widget), description.encode())
+	except Exception:
+		_log().debugWarning("ClassicSpeech: describing a settings page failed", exc_info=True)
+
+
+def hide_when_empty(panel):
+	"""Show a panel only while something is in it: wx on Linux stops at an empty one with Tab."""
+	if ACTIVE:
+		panel.Show(bool(panel.GetChildren()))
+
+
+@functools.cache
+def _choice_for_combo_box():
+	import wx
+
+	class ChoiceForComboBox(wx.Choice):
+		"""A list to choose from that is asked and told as a read-only wx.ComboBox is."""
+
+		def GetValue(self):
+			return self.GetStringSelection()
+
+		def SetValue(self, value):
+			self.SetStringSelection(value)
+
+		def Bind(self, event, handler, *args, **kwargs):
+			super().Bind(wx.EVT_CHOICE if event is wx.EVT_COMBOBOX else event, handler, *args, **kwargs)
+
+	return ChoiceForComboBox
+
+
+def ComboBox(parent, *, choices, style):
+	"""A read-only combo box. GTK's has a text field and a button, each with a Tab stop of its own, so Linux gets a choice."""
+	import wx
+
+	if ACTIVE:
+		return _choice_for_combo_box()(parent, choices=choices)
+	return wx.ComboBox(parent, choices=choices, style=style)
 
 
 # -- what the System voice speaks ------------------------------------------------------------------
@@ -473,6 +588,46 @@ def route_system_messages(routing):
 			with contextlib.suppress(Exception):
 				if getattr(module, name, None) is wrapper:
 					setattr(module, name, original)
+
+	return restore
+
+
+# -- web pages ---------------------------------------------------------------------------------------
+
+
+def route_loaded_pages(handle):
+	"""Call ``handle(document)`` when a page in a browser has been loaded.
+
+	A global plugin gets NVDA's event for this on Windows. Here Linda's own document learns it
+	from the browser and passes it to nobody. Returns a function that undoes it.
+	"""
+	try:
+		buffer_class = _module("virtualBuffers.atspi").AtSpiBuffer
+		read, completed = buffer_class._loadBufferDone, buffer_class.event_documentLoadComplete
+	except Exception:
+		_log().error("ClassicSpeech: Linda does not say when a page has been loaded", exc_info=True)
+		return lambda: None
+
+	@functools.wraps(read)
+	def loaded(document, success=True):
+		read(document, success=success)
+		if success:
+			handle(document)
+
+	@functools.wraps(completed)
+	def load_complete(document, *args, **kwargs):
+		completed(document, *args, **kwargs)
+		handle(document)
+
+	routes = {"_loadBufferDone": loaded, "event_documentLoadComplete": load_complete}
+	for name, wrapper in routes.items():
+		setattr(buffer_class, name, wrapper)
+
+	def restore():
+		for name, wrapper in routes.items():
+			if vars(buffer_class).get(name) is wrapper:
+				# Both are the base class's own methods.
+				delattr(buffer_class, name)
 
 	return restore
 

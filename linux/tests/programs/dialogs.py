@@ -1,10 +1,12 @@
 """Dialogs of the toolkits Linux programs are made with, for NVDA+E.
 
-	python3 dialogs.py gtk3|gtk4|qt
+	python3 dialogs.py gtk3|gtk4|gtk4bar|qt
 
 The dialog has an edit field, which has the focus, and the buttons Help, Cancel and Save. Save is the default.
+With gtk4bar the dialog draws its own title bar and shadow, as the programs of GNOME do.
 """
 
+import os
 import sys
 
 TITLE = "Save the letter"
@@ -76,5 +78,10 @@ def qt():
 	program.exec()
 
 
+def gtk4bar():
+	os.environ["GTK_CSD"] = "1"
+	gtk4()
+
+
 if __name__ == "__main__":
-	{"gtk3": gtk3, "gtk4": gtk4, "qt": qt}[sys.argv[1]]()
+	{"gtk3": gtk3, "gtk4": gtk4, "gtk4bar": gtk4bar, "qt": qt}[sys.argv[1]]()

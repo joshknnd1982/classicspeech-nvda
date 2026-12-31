@@ -124,7 +124,8 @@ def _button_rect(obj):
 	if any(state in states for state in _HIDDEN_STATES):
 		return None
 	try:
-		left, top, width, height = (int(value) for value in obj.location)
+		location = linda.place_on_screen(obj) if linda.ACTIVE else obj.location
+		left, top, width, height = (int(value) for value in location)
 	except Exception:
 		return None
 	if not (MIN_BUTTON_SIZE <= width <= MAX_BUTTON_WIDTH and MIN_BUTTON_SIZE <= height <= MAX_BUTTON_HEIGHT):

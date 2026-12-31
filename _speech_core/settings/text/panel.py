@@ -3,6 +3,7 @@ from ...localization import _
 import wx
 import logHandler
 
+from ... import linda
 from ..accessibility import _set_panel_description
 from .config import (
 	_get_announce_new_lines_during_say_all_enabled,
@@ -105,7 +106,7 @@ class TextProcessingPanel(wx.Panel):
 
 		alphanumericLabel = wx.StaticText(self, label=_("Spell alphanumeric data:"))
 		mainSizer.Add(alphanumericLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.spellAlphanumericData = wx.ComboBox(
+		self.spellAlphanumericData = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _ALPHANUMERIC_DATA_CHOICES],
 			style=wx.CB_READONLY,
@@ -118,7 +119,7 @@ class TextProcessingPanel(wx.Panel):
 
 		listItemStateLabel = wx.StaticText(self, label=_("List item state reporting:"))
 		mainSizer.Add(listItemStateLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.listItemStateReporting = wx.ComboBox(
+		self.listItemStateReporting = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _LIST_ITEM_STATE_REPORTING_CHOICES],
 			style=wx.CB_READONLY,
@@ -135,7 +136,7 @@ class TextProcessingPanel(wx.Panel):
 
 		repeatedLabel = wx.StaticText(self, label=_("Repeated characters:"))
 		mainSizer.Add(repeatedLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-		self.repeatedCharacterMode = wx.ComboBox(
+		self.repeatedCharacterMode = linda.ComboBox(
 			self,
 			choices=[label for label, _mode in _REPEATED_CHARACTER_CHOICES],
 			style=wx.CB_READONLY,

@@ -1,6 +1,8 @@
 import wx
 import logHandler
 
+from .. import linda
+
 log = logHandler.log
 
 class _ClassicSpeechPanelAccessible(wx.Accessible):
@@ -21,6 +23,9 @@ def _set_panel_description(panel: wx.Window, title: str, description: str):
 		panel.SetLabel(title.replace("&", "&&"))
 	except Exception:
 		pass
+	if linda.ACTIVE:
+		linda.describe_panel(panel, title, description)
+		return
 	try:
 		panel.SetAccessible(_ClassicSpeechPanelAccessible(panel))
 	except Exception:

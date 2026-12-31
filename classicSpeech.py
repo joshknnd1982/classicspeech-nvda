@@ -673,6 +673,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._webPageLifecycle = WebPageLifecycle(
             self._report_page_summary_for_document, self._log_web_page_lifecycle
         )
+        self._restoreLoadedPages = (
+            linda.route_loaded_pages(self._webPageLifecycle.handle_document_load_complete) if linda.ACTIVE else None
+        )
         self._pageOrientationRoutes = install_page_orientation(self)
         self._headingContinuityRuntime = install_heading_continuity(log)
         self._modeIndicationRoute = install_mode_indication(
@@ -698,6 +701,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         if checker is not None:
             checker.stop()
         self._get_web_page_lifecycle().cancel()
+        if getattr(self, "_restoreLoadedPages", None) is not None:
+            self._restoreLoadedPages()
+            self._restoreLoadedPages = None
         restore_page_orientation(self, getattr(self, "_pageOrientationRoutes", ()))
         self._pageOrientationRoutes = []
         restore_mode_indication(self, getattr(self, "_modeIndicationRoute", None))

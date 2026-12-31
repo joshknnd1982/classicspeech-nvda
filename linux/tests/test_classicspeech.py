@@ -28,11 +28,17 @@ import api, controlTypes, wx
 from linuxPlatform import ownGui
 # wx loses track of the focus once a menu has been open; Linda asks GTK.
 focus, window = api.getFocusObject(), ownGui._focusAndItsParent()[0]
+def given(window):
+	# The name ClassicSpeech gave a control that has none of its own.
+	from globalPlugins._speech_core import linda
+	kinds = (wx.TextCtrl, wx.ListBox, wx.ListCtrl, wx.TreeCtrl, wx.Choice, wx.ComboBox)
+	name = window.GetName() if isinstance(window, kinds) else ""
+	return "" if name in linda._WX_NAMES else name.replace("&", "").rstrip(": ")
 result = {
 	"name": focus.name, "role": focus.role.displayString, "value": focus.value,
 	"states": sorted(state.displayString for state in focus.states),
 	"position": [focus.positionInfo.get("indexInGroup"), focus.positionInfo.get("similarItemsInGroup")],
-	"description": focus.description, "kind": type(window).__name__, "id": window.GetId() if window else None,
+	"description": focus.description, "kind": type(window).__name__, "given": given(window), "id": window.GetId() if window else None,
 	"window": wx.GetTopLevelParent(window).GetTitle() if window else None,
 }
 """
@@ -66,11 +72,23 @@ def tone(path, hz, seconds=0.1):
 	return str(path)
 
 
-def press(session, *chords, wait=0.4):
-	"""What came of the keys, in words."""
+def press(session, *chords, wait=0.4, until="", patience=1.0):
+	"""What came of the keys, in words. until: words that are waited for, after a long text for example."""
 	mark = session.mark()
 	session.press(*chords)
+	deadline = time.monotonic() + (25 if until else patience)
+	while time.monotonic() < deadline and not (tight(until) in tight(session.speech(mark)) if until else session.records(mark)):
+		time.sleep(0.05)
 	return session.quiet(mark, wait)
+
+
+#: NVDA itself has no words for two of its states, and says so in the log when all are listed.
+NAMELESS_STATES = (r"No translation mapping for: (4398046511104|17592186044416)\b",)
+
+
+def tight(text):
+	"""Words to look for in speech, without the spaces that Linda puts into names such as SayAll."""
+	return plain(text if isinstance(text, str) else " ".join(text)).replace(" ", "")
 
 
 def choose(session, *path):
@@ -98,13 +116,16 @@ def walk(session, *, limit=90):
 	"""Every control the Tab key comes to, once round, with what is said there. Each must have a name that is said."""
 	first, stops, nameless = control(session), [], []
 	while True:
+		mark = session.mark()
 		said = press(session, "Tab", wait=0.3)
 		here = control(session)
+		names = [name for name in ((here["name"] or "").rstrip(":. "), here["given"]) if name.strip()]
+		deadline = time.monotonic() + 25
+		while any(tight(name) not in tight(said) for name in names) and time.monotonic() < deadline:
+			said = session.quiet(mark, 0.5)
 		stops.append(here)
 		print(f"    Tab: {said}   [{here['kind']}]")
-		if not (here["name"] or "").strip():
-			nameless.append(here)
-		elif here["kind"] not in ("TreeCtrl",) and plain(here["name"]).rstrip(":. ") not in plain(" ".join(said)):
+		if not names or any(tight(name) not in tight(said) for name in names):
 			nameless.append({**here, "said": said})
 		if here["id"] == first["id"]:
 			break
@@ -126,7 +147,7 @@ def pages(session, name):
 			said = press(session, "Down", "Up")
 		here = control(session)
 		print(f"  page {number + 1}: {said}")
-		assert here["name"] and plain(here["name"]) in plain(" ".join(said)), (here, said)
+		assert here["name"] and tight(here["name"]) in tight(said), (here, said)
 		walked[here["name"]] = walk(session)
 	return walked
 
@@ -269,7 +290,7 @@ def test_aChangeInGeneralSettingsIsHeardAndKept(start):
 
 def test_webSettings(start):
 	session = start()
-	said = choose(session, "Preferences", "ClassicSpeech", "Web / Browse Mode Settings")
+	said = choose(session, "Preferences", "ClassicSpeech", "Browse Mode Settings")
 	assert "web / browse mode settings" in plain(" ".join(said)), said
 	walked = pages(session, "Web / Browse Mode Settings")
 	assert "Page Summary" in walked and "Microsoft Edge Notifications" in walked, list(walked)
@@ -286,7 +307,7 @@ def test_voiceProfilesWindow(start):
 		"Focus and navigation", "Review and object navigation", "Mouse", "Keyboard entry", "System and notifications",
 		"Document and web formatting"]
 	press(session, "Escape")
-	session.end()
+	session.end(allowed=NAMELESS_STATES)
 
 
 def test_schemesWindow(start):
@@ -306,13 +327,13 @@ def test_schemesWindow(start):
 		said = press(session, "Down", wait=0.3)
 		here = control(session)
 		print("    Down:", said)
-		assert here["name"] and plain(here["name"]) in plain(" ".join(said)), (here, said)
+		assert here["name"] and tight(here["name"]) in tight(said), (here, said)
 		names.append(here["name"])
 	assert len(set(names)) > 5, names
 	print("    Right:", press(session, "Right"), press(session, "Down"), press(session, "Down"))
 	walk(session)
 	press(session, "Escape")
-	session.end()
+	session.end(allowed=NAMELESS_STATES)
 
 
 def test_theSchemesFolderOpens(start):
@@ -330,7 +351,7 @@ files.startfile = lambda path, operation=None: opened.append(str(path))
 	press(session, "space")
 	assert inside(session, "result = plugin._opened") == [str(session.settings / "ClassicSpeech" / "Schemes")]
 	press(session, "Escape")
-	session.end()
+	session.end(allowed=NAMELESS_STATES)
 
 
 # What is said
@@ -409,13 +430,24 @@ def test_defaultButtonIsSaidWithDialogs(start):
 	session.end()
 
 
-@pytest.mark.parametrize("toolkit", ["gtk3", "gtk4", "qt"])
+@pytest.mark.parametrize("toolkit", ["gtk3", "gtk4", "gtk4bar", "qt"])
 def test_defaultButtonOnRequest(start, toolkit):
 	session = start()
 	session.desktop.startApp([sys.executable, str(PROGRAMS / "dialogs.py"), toolkit], title="Save the letter")
 	mark = session.mark()
 	desktopSession.activate("Save the letter")
 	print("  the dialog:", session.quiet(mark, 1.0))
+	if toolkit.startswith("gtk4"):
+		print("  what is seen:", inside(session, """
+import api
+from globalPlugins._speech_core import dialog_helpers, default_button_appearance as appearance
+dialog = dialog_helpers.get_dialog_ancestor(api.getFocusObject())
+capture = appearance._get_capture()
+result = [dialog and dialog.name]
+for button in dialog_helpers._dialog_buttons(dialog) if dialog else ():
+	place = linda.place_on_screen(button)
+	result.append([button.name, place, appearance._fill_color(capture(*place)) if place else None])
+"""))
 	heard = []
 	for place in ("the edit field", "Help", "Cancel", "Save"):
 		if heard:
@@ -674,7 +706,8 @@ def test_exportAndImport(start, tmp_path):
 		time.sleep(1)
 		session.press("control+a")
 		session.desktop.typeText(str(path))
-		return press(session, "Return", wait=1.0)
+		time.sleep(0.5)
+		return press(session, "Return", wait=1.0, until="Information")
 	tabTo("Export scheme")
 	print("  export:", press(session, "space", wait=1.0))
 	print("  saved:", file(package))
@@ -700,7 +733,7 @@ def test_exportAndImport(start, tmp_path):
 	print("  read:", file(voices))
 	print("  closed:", press(session, "Return", wait=0.8))
 	press(session, "Escape")
-	session.end()
+	session.end(allowed=NAMELESS_STATES)
 
 
 # Updates, reset and removal
@@ -820,9 +853,13 @@ def test_filesInCaja(start, tmp_path):
 	desktopSession.activate("docs")
 	print("  Caja:", session.quiet(mark, 1.5))
 	print("  Down:", press(session, "Down"), press(session, "Right"))
-	off = press(session, "control+space", wait=0.8)
-	on = press(session, "control+space", wait=0.8)
-	print("  Control+Space:", off, on)
+	moved = press(session, "control+End", wait=1.0)
+	print("  Control+End:", moved)
+	assert "not selected" in plain(" ".join(moved)) and "cherry" in plain(" ".join(moved)), moved
+	on = press(session, "control+space", wait=1.0, patience=3.0)
+	off = press(session, "control+space", wait=1.0, patience=3.0)
+	print("  Control+Space:", on, off)
+	assert plain(" ".join(on)) == "selected" and plain(" ".join(off)) == "not selected", (on, off)
 	inside(session, "plugin._unregister_speech_hook()")
 	print("  without ClassicSpeech:", press(session, "control+space", wait=0.8), press(session, "control+space", wait=0.8))
 	facts = inside(session, "import api\nresult = [linda.window_classes(api.getFocusObject()), linda.is_file_manager(api.getFocusObject())]")
