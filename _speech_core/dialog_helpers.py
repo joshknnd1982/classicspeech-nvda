@@ -10,6 +10,7 @@ import logHandler
 
 from . import default_button_appearance as appearance
 from . import focus_ancestry
+from . import linda
 from . import win32_default_button as win32
 
 log = logHandler.log
@@ -278,6 +279,8 @@ def _uia_legacy_state(obj) -> int:
 
 
 def _has_explicit_default_state(obj) -> bool:
+	if linda.ACTIVE:
+		return linda.has_default_state(obj)
 	if _NVDA_DEFAULT_STATES:
 		try:
 			states = getattr(obj, "states", set()) or set()
@@ -373,6 +376,8 @@ def _default_state_follows_focus(obj) -> bool:
 	LibreOffice, keep the default state on the dialog's own default button
 	whatever has focus.
 	"""
+	if linda.ACTIVE:
+		return linda.default_state_follows_focus(obj)
 	return _is_qt(obj) or not _is_ia2_object(obj)
 
 
@@ -443,6 +448,8 @@ def _wx_top_level_for(obj):
 		if not top or not isinstance(top, wx.TopLevelWindow):
 			return None
 		# A native message box NVDA shows is not wx; its owner frame must not answer for it.
+		if linda.ACTIVE:
+			return top if linda.is_in_wx_window(obj, top) else None
 		root = win32.root_window(_window_handle(obj))
 		if root and int(top.GetHandle()) != root:
 			return None
@@ -591,6 +598,48 @@ def _win32_default_button(obj):
 	return None, None
 
 
+def _linda_default_button(obj):
+	"""Return ``(answer, guess)`` as ``_win32_default_button`` does, from what was seen before.
+
+	GTK 3 and Qt give the default state to a focused button, so a dialog's own default button
+	is the one seen while focus was on another control (``_remember_linda_default``).
+	"""
+	if not is_button(obj) or not _default_state_follows_focus(obj):
+		return None, None
+	window = linda.window_key(obj)
+	if window is None or window != _remembered_root:
+		return None, None
+	info = _remembered_default
+	if info is None:
+		return False, None
+	if not linda.is_showing(info.obj):
+		return None, None
+	return info, None
+
+
+def _remember_linda_default(obj) -> None:
+	"""Note a dialog's default button while focus is on another kind of control."""
+	global _noted_hwnd, _noted_time
+	# Linda's own dialogs answer through wx; web pages keep the state on the form's own button.
+	if _is_nvda_process_object(obj) or not _default_state_follows_focus(obj):
+		return
+	key = linda.window_handle(obj)
+	now = _monotonic()
+	if key == _noted_hwnd and now - _noted_time < FOCUS_NOTE_SECONDS:
+		return
+	_noted_hwnd = key
+	_noted_time = now
+	dialog = get_dialog_ancestor(obj)
+	window = linda.window_key(obj) if dialog is not None else None
+	if window is None:
+		return
+	button = _scan_for_default_button(dialog)
+	_remember(
+		window,
+		DefaultButton(get_object_name(button), obj=button, source=SOURCE_ACCESSIBILITY) if button else None,
+	)
+
+
 def remember_default_button_for_focus(obj) -> None:
 	"""Note a dialog's default button while focus is on another kind of control.
 
@@ -602,6 +651,10 @@ def remember_default_button_for_focus(obj) -> None:
 	"""
 	global _noted_hwnd, _noted_time
 	try:
+		if linda.ACTIVE:
+			if obj is not None and not is_button(obj):
+				_remember_linda_default(obj)
+			return
 		if obj is None or is_button(obj) or not win32.get_api():
 			return
 		hwnd = _window_handle(obj)
@@ -654,6 +707,8 @@ def _note_accessible_default(obj) -> None:
 
 
 def _is_html_form(obj) -> bool:
+	if linda.ACTIVE:
+		return linda.is_form(obj)
 	try:
 		attributes = getattr(obj, "IA2Attributes", None)
 		return bool(attributes) and str(attributes.get("tag", "")).lower() == "form"
@@ -705,7 +760,7 @@ def _default_button_container(obj):
 def _container_key(container):
 	try:
 		return (
-			getattr(container, "windowHandle", None),
+			linda.window_handle(container),
 			getattr(container, "IAccessibleChildID", None),
 			getattr(container, "role", None),
 			get_object_name(container),
@@ -741,6 +796,8 @@ def _is_default_candidate(obj) -> bool:
 
 def _scan_for_default_button(container):
 	"""Return the first button or split button in ``container`` that reports the default state."""
+	if linda.ACTIVE:
+		return next((button for button in linda.objects_in_default_state(container) if _is_default_candidate(button)), None)
 	# First pass: direct children.  This preserves the old behavior for simple
 	# dialogs and avoids diving into larger trees unless needed.
 	for child in iter_dialog_children(container):
@@ -808,7 +865,7 @@ def _lookup(obj, *, use_negative_cache=True):
 	applies, info = _wx_default_button(obj)
 	if applies:
 		return info, None, True
-	answer, guess = _win32_default_button(obj)
+	answer, guess = _linda_default_button(obj) if linda.ACTIVE else _win32_default_button(obj)
 	if answer is False:
 		return None, None, True
 	if answer is not None:

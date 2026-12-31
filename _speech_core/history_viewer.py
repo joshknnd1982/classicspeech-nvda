@@ -9,12 +9,14 @@ import api
 import gui
 import logHandler
 
+from . import linda
 from .message_priority import speak_message
 
 log = logHandler.log
 
 _HISTORY_DIALOG_ACTIVE = False
 _HISTORY_LIST_HANDLE = None
+_HISTORY_LIST = None
 
 
 def is_history_dialog_active():
@@ -77,6 +79,9 @@ def is_history_list_focus(sequence=None):
         depth = 0
         while current is not None and depth < 6:
             try:
+                if linda.ACTIVE:
+                    # The keyboard is in one control of this program; its own list knows whether it is that one.
+                    return linda.is_focused_wx_window(_HISTORY_LIST)
                 if getattr(current, "windowHandle", None) == _HISTORY_LIST_HANDLE:
                     return True
             except Exception:
@@ -100,7 +105,8 @@ class SpeechHistoryDialog(wx.Dialog):
         mainSizer = wx.BoxSizer(wx.VERTICAL)
 
         self.listBox = wx.ListBox(self, choices=self.history.items(), style=wx.LB_SINGLE)
-        global _HISTORY_LIST_HANDLE
+        global _HISTORY_LIST_HANDLE, _HISTORY_LIST
+        _HISTORY_LIST = self.listBox
         try:
             _HISTORY_LIST_HANDLE = self.listBox.GetHandle()
         except Exception:
@@ -131,6 +137,7 @@ class SpeechHistoryDialog(wx.Dialog):
         self.Bind(wx.EVT_CHAR_HOOK, self.onCharHook)
 
         self._refreshButtons()
+        linda.name_controls(self)
         if self.listBox.GetCount():
             self.listBox.SetSelection(0)
             self.listBox.SetFocus()

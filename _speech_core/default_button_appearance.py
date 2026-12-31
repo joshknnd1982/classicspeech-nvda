@@ -17,6 +17,7 @@ from __future__ import annotations
 import controlTypes
 import logHandler
 
+from . import linda
 from . import win32_default_button as win32
 
 log = logHandler.log
@@ -71,13 +72,16 @@ def screen_curtain_active() -> bool:
 MAX_SAMPLE_PIXELS = 12000
 
 
+def _sample_size(width, height):
+	scale = min(1.0, (MAX_SAMPLE_PIXELS / float(width * height)) ** 0.5)
+	return max(MIN_BUTTON_SIZE, int(width * scale)), max(MIN_BUTTON_SIZE, int(height * scale))
+
+
 def _capture_screen(left, top, width, height):
 	"""Return the screen's pixels in the rectangle as rows of ``(red, green, blue)``."""
 	import screenBitmap
 
-	scale = min(1.0, (MAX_SAMPLE_PIXELS / float(width * height)) ** 0.5)
-	sampleWidth = max(MIN_BUTTON_SIZE, int(width * scale))
-	sampleHeight = max(MIN_BUTTON_SIZE, int(height * scale))
+	sampleWidth, sampleHeight = _sample_size(width, height)
 	bitmap = screenBitmap.ScreenBitmap(sampleWidth, sampleHeight)
 	pixels = bitmap.captureImage(left, top, width, height)
 	return [[(pixel.rgbRed, pixel.rgbGreen, pixel.rgbBlue) for pixel in row] for row in pixels]
@@ -93,6 +97,9 @@ def set_capture(capture) -> None:
 
 
 def _get_capture():
+	if _capture is None and linda.ACTIVE:
+		capture = linda.screen_capture()
+		return lambda left, top, width, height: capture(left, top, width, height, *_sample_size(width, height))
 	return _capture or _capture_screen
 
 
@@ -248,7 +255,11 @@ def pick_default_button(buttons, *, focusIsButton=False) -> AppearanceResult:
 		return AppearanceResult(screenCurtainBlocked=True)
 	if not _dialog_on_top(candidates[0][0]):
 		return AppearanceResult()
-	capture = _get_capture()
+	try:
+		capture = _get_capture()
+	except Exception:
+		log.debugWarning("ClassicSpeech: the buttons can't be looked at here", exc_info=True)
+		return AppearanceResult()
 	fills = []
 	edges = []
 	for _obj, rect in candidates:
@@ -269,6 +280,7 @@ def pick_default_button(buttons, *, focusIsButton=False) -> AppearanceResult:
 		index = _unique_accent(edges)
 	if index is None:
 		return AppearanceResult()
-	if _contains(candidates[index][1], win32.cursor_position()):
+	pointer = linda.pointer_position() if linda.ACTIVE else win32.cursor_position()
+	if _contains(candidates[index][1], pointer):
 		return AppearanceResult()
 	return AppearanceResult(candidates[index][0])

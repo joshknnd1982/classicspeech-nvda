@@ -12,6 +12,7 @@ try:
 except Exception:
 	nvdaControls = None
 
+from .. import linda
 from ..key_labels import apply_key_labels_live, get_key_label_config
 from .config import (
 	_apply_profile_behavior_runtime,
@@ -196,6 +197,7 @@ class ClassicSpeechDialog(SettingsDialogTransactionMixin, wx.Dialog):
 		self.applyBtn.MoveAfterInTabOrder(self.cancelBtn)
 		self._clearDirty()
 
+		linda.name_controls(self)
 		wx.CallAfter(self._setInitialFocus)
 
 	def _captureTransactionBaseline(self):
@@ -310,6 +312,7 @@ class ClassicSpeechDialog(SettingsDialogTransactionMixin, wx.Dialog):
 		self.panelHost.Layout()
 		self.panelHost.SetupScrolling()
 		self.Layout()
+		linda.name_controls(self)
 
 		wx.CallAfter(self._setInitialFocus)
 

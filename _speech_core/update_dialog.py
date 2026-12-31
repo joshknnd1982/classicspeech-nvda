@@ -17,6 +17,7 @@ import gui
 import logHandler
 from gui import guiHelper
 
+from . import linda
 from .localization import _
 
 log = logHandler.log
@@ -66,6 +67,7 @@ class UpdateOfferDialog(wx.Dialog):
 			self.installButton.Bind(wx.EVT_BUTTON, lambda event: self.EndModal(wx.ID_YES))
 		self.closeButton.Bind(wx.EVT_BUTTON, lambda event: self.EndModal(wx.ID_CANCEL))
 		self.Bind(wx.EVT_CHAR_HOOK, self.onCharHook)
+		linda.name_controls(self)
 		# The notes are the reason the dialog is here, so reading can start at once.
 		self.notes.SetFocus()
 		self.notes.SetInsertionPoint(0)

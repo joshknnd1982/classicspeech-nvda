@@ -29,6 +29,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
+from .. import linda
 from ..localization import _
 
 #: The voice applies only to the announcement word(s) for the item.
@@ -268,6 +269,8 @@ NVDA_SOUNDS = (
 
 def nvda_waves_folder():
 	"""NVDA's waves folder, or None outside NVDA."""
+	if linda.ACTIVE:
+		return linda.waves_folder()
 	try:
 		import globalVars
 

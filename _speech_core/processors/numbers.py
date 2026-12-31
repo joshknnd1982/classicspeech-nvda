@@ -13,6 +13,8 @@ import re
 import config
 import logHandler
 
+from .. import linda
+
 log = logHandler.log
 
 _NUMBER_CONFIG_KEY = "numberProcessingData"
@@ -542,6 +544,8 @@ def _windows_date_order_from_pattern(pattern: str) -> str | None:
 
 def _get_windows_short_date_pattern() -> str | None:
 	"""Read the current Windows user's short date pattern, if available."""
+	if linda.ACTIVE:
+		return linda.short_date_pattern()
 	try:
 		import ctypes
 		from ctypes import wintypes

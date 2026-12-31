@@ -5,6 +5,7 @@ import logHandler
 from .debug import should_debug_log
 
 from .. import focus_ancestry
+from .. import linda
 from ..settings import POSITION_MODE_EACH, POSITION_MODE_FIRST, POSITION_MODE_OFF
 from ..tokens import TOKEN_POSITION
 
@@ -44,7 +45,7 @@ class PositionModeFilter:
 
 		role_key = self._get_object_role_key(obj)
 		name = self._safe_obj_str_attr(obj, "name", "")
-		handle = self._safe_obj_attr(obj, "windowHandle", None)
+		handle = linda.window_handle(obj) if linda.ACTIVE else self._safe_obj_attr(obj, "windowHandle", None)
 		child_id = self._safe_obj_attr(obj, "IAccessibleChildID", None)
 
 		# Do not include obj.value in the signature. It is volatile and can throw

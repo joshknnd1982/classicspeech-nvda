@@ -11,6 +11,17 @@ import builtins
 import gettext
 from collections.abc import Callable
 
+try:
+    from . import linda
+except ImportError:
+    # The localization harness loads this file on its own, outside its package.
+    import importlib.util
+    import pathlib
+
+    _spec = importlib.util.spec_from_file_location("classicSpeechLinda", pathlib.Path(__file__).with_name("linda.py"))
+    linda = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(linda)
+
 
 def _load_addon_translations():
     try:
@@ -37,9 +48,10 @@ def _core_function(name: str, fallback: Callable):
 
 def _(message: str) -> str:
     """Translate a message through ClassicSpeech, then NVDA, then English."""
+    message = linda.linux_wording(message)
     translated = _ADDON_TRANSLATIONS.gettext(message)
     if translated != message:
-        return translated
+        return linda.named(translated)
     return _core_function("_", lambda value: value)(message)
 
 
@@ -47,7 +59,7 @@ def pgettext(context: str, message: str) -> str:
     """Translate a contextual message with the standard fallback order."""
     translated = _ADDON_TRANSLATIONS.pgettext(context, message)
     if translated != message:
-        return translated
+        return linda.named(translated)
     return _core_function("pgettext", lambda _context, value: value)(context, message)
 
 
@@ -56,7 +68,7 @@ def ngettext(singular: str, plural: str, count: int) -> str:
     translated = _ADDON_TRANSLATIONS.ngettext(singular, plural, count)
     untranslated = singular if count == 1 else plural
     if translated != untranslated:
-        return translated
+        return linda.named(translated)
     return _core_function(
         "ngettext",
         lambda one, many, number: one if number == 1 else many,
@@ -68,7 +80,7 @@ def npgettext(context: str, singular: str, plural: str, count: int) -> str:
     translated = _ADDON_TRANSLATIONS.npgettext(context, singular, plural, count)
     untranslated = singular if count == 1 else plural
     if translated != untranslated:
-        return translated
+        return linda.named(translated)
     return _core_function(
         "npgettext",
         lambda _context, one, many, number: one if number == 1 else many,

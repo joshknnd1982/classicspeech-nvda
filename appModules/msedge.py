@@ -9,6 +9,7 @@ from collections.abc import Mapping
 
 import appModuleHandler
 
+from globalPlugins._speech_core import linda
 from globalPlugins._speech_core.message_priority import speak_message
 from globalPlugins._speech_core.settings import edge_notifications_config
 from globalPlugins._speech_core.settings.web.summary_config import get_notify_when_page_ready
@@ -90,3 +91,26 @@ class AppModule(appModuleHandler.AppModule):
                 speak_message(custom_message)
                 return
         nextHandler()
+
+    if linda.ACTIVE:
+        # Edge for Linux sends the words of a notification without the kind that Windows' UIA has,
+        # so only those whose words are known get the preference. The others stay as Linda speaks them.
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self._restore_announcements = linda.route_announcements(self, self._apply_preference_to_words)
+
+        def terminate(self):
+            self._restore_announcements()
+            super().terminate()
+
+        def _apply_preference_to_words(self, obj, words, nextHandler):
+            words = words.strip() if isinstance(words, str) else ""
+            activity_id = linda.EDGE_WORDS.get(words)
+            if activity_id is None:
+                nextHandler()
+                return
+            self.event_UIA_notification(obj, nextHandler, displayString=words, activityId=activity_id)
+
+        def event_alert(self, obj, nextHandler):
+            self._apply_preference_to_words(obj, obj.name, nextHandler)

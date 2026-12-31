@@ -26,6 +26,7 @@ import threading
 import time
 from dataclasses import dataclass
 
+from . import linda
 from .localization import _
 
 API_URL = "https://api.github.com/repos/{repository}/releases/latest"
@@ -405,6 +406,10 @@ class UpdateChecker:
 		if not notes:
 			# Translators: Shown in the What's new box for a release with no notes.
 			notes = _("This release has no notes.")
+		if linda.ACTIVE:
+			# The package's files must not be replaced by an add-on meant for Windows.
+			self._show_offer(summary, notes, _(linda.UPDATE_BY_PACKAGE))
+			return
 		if not release.addon_url:
 			self._show_offer(
 				summary,

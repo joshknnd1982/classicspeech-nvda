@@ -42,6 +42,7 @@ from ._speech_core.prosody_routing import (
     wrap_review_literal_sequence,
     wrap_system_notification_sequence,
 )
+from ._speech_core import linda
 from ._speech_core import nvda_settings_backup
 from ._speech_core import settings_file
 from ._speech_core.key_labels import apply_key_labels_live, get_key_label_config, get_key_label_runtime
@@ -389,8 +390,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         """
         self._windowsToastRoutes = []
         try:
-            import NVDAObjects.UIA as uia
-            for class_name, event_name in (
+            if linda.ACTIVE:
+                import NVDAObjects.AtSpi as uia
+            else:
+                import NVDAObjects.UIA as uia
+            for class_name, event_name in linda.NOTIFICATION_EVENTS if linda.ACTIVE else (
                 ("Toast_win8", "event_UIA_toolTipOpened"),
                 ("Toast_win10", "event_UIA_window_windowOpen"),
                 ("Toast_win10", "event_UIA_toolTipOpened"),
@@ -436,6 +440,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def _install_system_notification_profile_routes(self):
         """Scope only selected OS-origin notification functions to System."""
         self._systemNotificationRoutes = []
+        self._restoreLindaMessages = None
+        if linda.ACTIVE:
+            self._restoreLindaMessages = linda.route_system_messages(system_notification_profile_routing)
         for module_name, function_name in (
             ("eventHandler", "handlePossibleDesktopNameChange"),
             ("winAPI.secureDesktop", "_handleSecureDesktopChange"),
@@ -458,6 +465,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         for module, function_name, original in reversed(getattr(self, "_systemNotificationRoutes", ())):
             if getattr(module, function_name, None) is not original:
                 setattr(module, function_name, original)
+        restore_linda = getattr(self, "_restoreLindaMessages", None)
+        if restore_linda is not None:
+            restore_linda()
 
     def _install_configuration_save_revert_system_routes(self):
         """Route only queued save/revert confirmations, never factory reset."""
@@ -869,7 +879,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         try:
             role = getattr(focus, "role", None)
             return (
-                getattr(focus, "windowHandle", None),
+                linda.window_handle(focus),
                 getattr(focus, "processID", None),
                 getattr(focus, "IAccessibleChildID", None),
                 str(getattr(role, "name", role) or ""),
@@ -2134,7 +2144,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         ):
             try:
                 obj = getter()
-                name = str(getattr(obj, "windowClassName", "") or "")
+                if linda.ACTIVE:
+                    name = next(iter(linda.window_classes(obj)), "")
+                else:
+                    name = str(getattr(obj, "windowClassName", "") or "")
                 if name:
                     return name
             except Exception:

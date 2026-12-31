@@ -33,6 +33,7 @@ from contextvars import ContextVar
 
 import logHandler
 
+from .. import linda
 from . import format_needs
 from . import labels as schemeLabels
 from . import store
@@ -306,8 +307,11 @@ class SchemeTagger:
 				class_name = str(getattr(obj, "windowClassName", "") or "")
 			except Exception:
 				class_name = ""
-			if class_name and f"class.{class_name}" in items_cfg:
-				items.append(f"class.{class_name}")
+			class_names = linda.window_classes(obj) if linda.ACTIVE else [class_name]
+			for class_name in class_names:
+				if class_name and f"class.{class_name}" in items_cfg:
+					items.append(f"class.{class_name}")
+					break
 		try:
 			role = getattr(obj, "role", None)
 		except Exception:

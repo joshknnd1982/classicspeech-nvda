@@ -10,6 +10,7 @@ import os
 
 import logHandler
 
+from . import linda
 from .localization import _
 
 log = logHandler.log
@@ -68,7 +69,7 @@ def open_user_guide(startfile=None) -> bool:
 		speak_message(_("The ClassicSpeech user guide could not be found."))
 		return False
 	try:
-		(startfile or os.startfile)(path)
+		(startfile or (linda.open_with_desktop if linda.ACTIVE else os.startfile))(path)
 	except Exception:
 		log.exception("ClassicSpeech: failed to open the user guide")
 		speak_message(_("The ClassicSpeech user guide could not be opened."))

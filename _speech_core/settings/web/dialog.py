@@ -7,6 +7,7 @@ import logHandler
 from gui import guiHelper, nvdaControls
 from wx.lib import scrolledpanel
 
+from ... import linda
 from ...nvda_settings_backup import recording_nvda_change
 from ...processors.web.summary import SUMMARY_ITEM_TYPES
 from .summary_config import (
@@ -182,6 +183,7 @@ class WebBrowseSettingsDialog(SettingsDialogTransactionMixin, wx.Dialog):
 		self.applyBtn.MoveAfterInTabOrder(self.cancelBtn)
 		self.Bind(wx.EVT_CLOSE, self.onClose)
 		self._clearDirty()
+		linda.name_controls(self)
 		wx.CallAfter(self._setInitialFocus)
 
 	def _get_browse_mode_touch_elements(self):
@@ -481,6 +483,7 @@ class WebBrowseSettingsDialog(SettingsDialogTransactionMixin, wx.Dialog):
 			panel.Show(i == index)
 		self.panelHost.Layout()
 		self.Layout()
+		linda.name_controls(self)
 		wx.CallAfter(self._setInitialFocus)
 
 	def _update_page_ready_message_row_visibility(self):

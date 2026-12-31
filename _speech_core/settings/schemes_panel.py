@@ -20,6 +20,7 @@ import os
 import wx
 import logHandler
 
+from .. import linda
 from ..localization import _
 from ..nvda_settings_backup import recording_nvda_change
 from ..schemes import catalog as schemeCatalog
@@ -543,6 +544,7 @@ class SchemeItemsPanel(wx.Panel):
 				wx.StaticText(self.voicePanel, label=_("This synthesizer exposes no editable settings.")), 0, wx.ALL, 4
 			)
 		self.voicePanel.Layout()
+		linda.name_controls(self)
 
 	def _voiceValueChanged(self, setting_id, value):
 		item_id = self._currentItemId

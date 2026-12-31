@@ -4,6 +4,7 @@ import logHandler
 from .debug import should_debug_log
 
 from .context import ROOT_MENU_NAV_MARKER_ROLES
+from .. import linda
 from ..dialog_helpers import object_is_in_dialog
 from ..settings.text.config import (
 	LIST_ITEM_STATE_REPORTING_BOTH,
@@ -282,6 +283,8 @@ class SemanticCleanup:
 
 	def _is_file_explorer_item(self, focus):
 		"""Whether ``focus`` is an item of File Explorer's file list, where JAWS's ExplorerFrame.jss speaks."""
+		if linda.ACTIVE:
+			return linda.is_file_manager(focus)
 		try:
 			if getattr(focus, "windowClassName", "") != "DirectUIHWND":
 				return False

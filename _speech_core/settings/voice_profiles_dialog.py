@@ -12,6 +12,7 @@ import logHandler
 from gui import guiHelper, nvdaControls
 from wx.lib import scrolledpanel
 
+from .. import linda
 from .file_choosers import choose_export_path, choose_import_path
 from .voice_profile_controls import VoiceProfileControls
 from .voice_profile_packages import (
@@ -194,6 +195,7 @@ class VoiceProfilesDialog(wx.Dialog):
 		self.editorPanel.SetupScrolling(scroll_x=False)
 		self.previewBtn.Disable()
 		self.Layout()
+		linda.name_controls(self)
 
 	def _show_profile(self, row):
 		self.currentProfileId = row.profile_id
@@ -218,6 +220,7 @@ class VoiceProfilesDialog(wx.Dialog):
 		self.editorPanel.SetupScrolling(scroll_x=False)
 		self.previewBtn.Enable(row.editable and not self._preview_is_active())
 		self.Layout()
+		linda.name_controls(self)
 
 	def onProfileChanged(self, event):
 		if self._preview_is_active():

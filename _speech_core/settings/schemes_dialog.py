@@ -16,6 +16,7 @@ import wx
 import logHandler
 from wx.lib import scrolledpanel
 
+from .. import linda
 from ..localization import _
 from ..schemes import packages as schemePackages
 from ..schemes import store as schemeStore
@@ -125,6 +126,7 @@ class SpeechSoundSchemesDialog(wx.Dialog):
 		self.cancelButton.Bind(wx.EVT_BUTTON, self.onCancel)
 		self.applyButton.Bind(wx.EVT_BUTTON, self.onApply)
 		self.Bind(wx.EVT_CLOSE, self.onClose)
+		linda.name_controls(self)
 		wx.CallAfter(self.enableCheckBox.SetFocus)
 
 	# -- schemes ----------------------------------------------------------------
@@ -253,7 +255,7 @@ class SpeechSoundSchemesDialog(wx.Dialog):
 			return
 		try:
 			os.makedirs(root, exist_ok=True)
-			os.startfile(root)
+			(linda.open_with_desktop if linda.ACTIVE else os.startfile)(root)
 		except Exception:
 			log.exception("ClassicSpeech: opening the schemes folder failed")
 			self._message(
