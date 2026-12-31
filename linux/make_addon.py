@@ -10,6 +10,7 @@ Linda and says what is different there.
 """
 from __future__ import annotations
 
+import functools
 import re
 import sys
 import tempfile
@@ -223,6 +224,8 @@ def guide(text):
 
 def make(out):
 	version = package_addon.release_notes_version(package_addon.RELEASE_NOTES)
+	# Nix gives every file the date 1970, which a zip file can't hold.
+	package_addon.zipfile.ZipFile = functools.partial(zipfile.ZipFile, strict_timestamps=False)
 	with tempfile.TemporaryDirectory() as work:
 		package_addon.DIST = Path(work)
 		sys.argv = ["package_addon.py", "--version", version]

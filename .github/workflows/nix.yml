@@ -20,6 +20,9 @@ env:
   NIX_PATH: nixpkgs=https://github.com/NixOS/nixpkgs/archive/d4f25a3e562008648d45bcf2d70bcc7422cad84e.tar.gz
   # The Linda in the same file.
   LINDA_REV: ca81ee54b4737e2980b9e3a72fbac009a71bd1a2
+  # The NVDA that Linda is made from. The project's own workflow for Windows
+  # takes NVDA's newest source instead, which moves on.
+  NVDA_REV: release-2026.3.1
   # github.com/sona-linux/sona-community, whose flake.lock has a nixpkgs of its own.
   COMMUNITY_REV: e28cb79a74ac72b3d599205abc71c68d9c1fc367
   # Sona's own cache, which has parts of Linda.
@@ -103,6 +106,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: nvaccess/nvda
+          ref: ${{ env.NVDA_REV }}
           path: .nvda-master
           persist-credentials: false
       - uses: actions/checkout@v5
@@ -115,6 +119,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install configobj==5.0.9
+      # One check wants NVDA's branch to have this name.
+      - run: git -C .nvda-master checkout -b master
       - name: With NVDA's source
         run: python linux/tests/harnesses.py nvda
         env:
