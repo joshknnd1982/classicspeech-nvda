@@ -29,6 +29,11 @@ ADDON = Path(os.environ["ADDON"])
 harness.ALLOWED_STANDARD_ERROR += (re.compile(
 	r"\n?\([^()\n:]+:\d+\): Gtk-WARNING \*\*: [\d:.]+: Negative content (?:width|height) -?\d+ "
 	r"\(allocation \d+, extents \d+x\d+\) while allocating gadget \(node (?:button|scale|trough), owner Gtk\w*(?:Button|Scale)\)\n"),)
+#: As a synthesizer's own controls are put into a page, a check box is measured once before the page has its width.
+#: That it has all its room a moment later is looked at by all_have_room in the tests.
+harness.ALLOWED_STANDARD_ERROR += (re.compile(
+	r"\n?\([^()\n:]+:\d+\): Gtk-WARNING \*\*: [\d:.]+: for_size smaller than min-size \(\d+ < \d+\) "
+	r"while measuring gadget \(node check, owner GtkCheckButton\)\n"),)
 
 WITNESS = '''
 import glob

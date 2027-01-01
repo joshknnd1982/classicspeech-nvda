@@ -190,6 +190,18 @@ def lists(session, *, limit=90):
 	raise AssertionError("the Tab key does not come back to where it began")
 
 
+def all_have_room(session):
+	"""The voice controls in Speech and Sound Schemes are as large as they need to be, once they are laid out."""
+	squeezed = inside(session, """
+import wx
+dialog = next(window for window in wx.GetTopLevelWindows() if type(window).__name__ == "SpeechSoundSchemesDialog")
+result = [
+	[type(one).__name__, one.GetName(), list(one.GetSize()), list(one.GetBestSize())]
+	for one in dialog.itemsPanel.voicePanel.GetChildren() if one.IsShown() and (one.GetSize().height < one.GetBestSize().height or type(one).__name__ == "CheckBox" and one.GetSize().width < one.GetBestSize().width)]
+""")
+	assert not squeezed, f"controls without the room they need on the screen: {squeezed}"
+
+
 def pages(session, name, each=walk):
 	"""Every category of a window with a list of categories, and every control of each."""
 	count = session.run("from linuxPlatform import ownGui\nresult = ownGui.focusedListCtrl().GetItemCount()")
@@ -438,14 +450,7 @@ def test_schemesWindow(start):
 			break
 	print("    Space:", press(session, "space", wait=0.8))
 	walk(session)
-	squeezed = inside(session, """
-import wx
-dialog = next(window for window in wx.GetTopLevelWindows() if type(window).__name__ == "SpeechSoundSchemesDialog")
-result = [
-	[type(one).__name__, one.GetName(), list(one.GetSize()), list(one.GetBestSize())]
-	for one in dialog.itemsPanel.voicePanel.GetChildren() if one.IsShown() and one.GetSize().height < one.GetBestSize().height]
-""")
-	assert not squeezed, f"controls without the room they need on the screen: {squeezed}"
+	all_have_room(session)
 	press(session, "Escape")
 	session.end(allowed=NAMELESS_STATES)
 
@@ -889,6 +894,7 @@ one.mark_applied()
 	assert "other synthesizers" in plain(" ".join(said)), said
 	for words in ("Synthesizer:", "Voice:"):
 		change(session, words)
+	all_have_room(session)
 	press(session, "Escape", wait=1.0)
 	# The commands that come without a key, with one given to them as Linda's Input Gestures window does it.
 	inside(session, """
