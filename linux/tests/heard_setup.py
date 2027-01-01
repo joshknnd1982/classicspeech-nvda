@@ -178,6 +178,13 @@ def main():
 	reader.after(opens, f"{name} {facts['version']} was put into Linda again")
 	reader.after(lambda: key("Tab"), f"Take {name} out of Linda", "button")
 	gone = f"{name} was taken out of Linda" if not (target / "installTasks.py").exists() else f"{name} goes when Linda starts the next time"
+	if facts.get("ask"):
+		asked = (f"Take {name} out of Linda", "deletes", "Keep it", "button")
+		reader.after(lambda: key("space"), *asked)
+		reader.after(lambda: key("Escape"), "Nothing was changed", "Close", "button")
+		reader.after(lambda: key("Tab"), f"Take {name} out of Linda", "button")
+		reader.after(lambda: key("space"), *asked)
+		reader.after(lambda: key("Tab"), "Take it out", "button")
 	reader.after(lambda: key("space"), gone, "Close", "button")
 	key("Escape")
 	ends(0)

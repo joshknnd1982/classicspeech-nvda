@@ -17,14 +17,14 @@ import sys
 import tempfile
 import time
 
-#: The file with the facts of the add-on: addon, title, command, version, source, after, kept and gone. The package names it.
+#: The file with the facts of the add-on: addon, title, command, version, source, after, kept, gone and ask. The package names it.
 FACTS = os.environ.get("LINDA_SETUP_FACTS", "@facts@")
 #: The categories of Linda's own list of add-ons (addonStore/models/status.py) that say an add-on is about to go or is off.
 GOING, OFF = "pendingRemovesSet", ("disabledAddons", "pendingDisableSet")
 
 
 class Setup:
-	"""ask: asks a question and answers whether it was a yes."""
+	"""ask: asks a question, with the words for yes and no, and answers whether it was a yes."""
 
 	def __init__(self, facts, ask):
 		self.ask = ask
@@ -32,6 +32,8 @@ class Setup:
 		self.version, self.source = facts["version"], facts["source"]
 		#: What to do once Linda is restarted, what stays when the add-on goes, and what happens as it goes.
 		self.after, self.kept, self.gone = facts["after"], facts["kept"], facts.get("gone", "")
+		#: The question before it goes, for an add-on whose settings are deleted then.
+		self.askGone = facts.get("ask", "")
 		home = os.path.expanduser("~")
 
 		def folder(variable, default):
@@ -109,7 +111,7 @@ class Setup:
 			question = (
 				f"There is already a {self.title}, {self.versionThere()}, in {self.target}, and this command did not put it there. "
 				f"Replace it with version {self.version}? The copy that is there is kept in another folder.")
-			if not self.ask(question):
+			if not self.ask(question, "_Replace it"):
 				return False, "Nothing was changed."
 			kept = os.path.join(self.data, time.strftime("replaced-%Y%m%d-%H%M%S"))
 		before, going = self.versionThere() if self.isOurs() else "", self.isGoing()
@@ -152,6 +154,8 @@ class Setup:
 			return False, (
 				f"This command did not put the {self.title} in {self.target} there, so it is not taken out. "
 				"Take it out where it was put in: in Linda's add-on store, or in Sona Manager.")
+		if self.askGone and not self.isGoing() and not self.ask(self.askGone, "_Take it out"):
+			return True, f"Nothing was changed. {self.title} {self.versionThere()} is still in Linda."
 		if os.path.isfile(os.path.join(self.target, "installTasks.py")):
 			# Linda takes it out herself as she starts, and first lets it put back what it changed.
 			self._list(GOING, True)
@@ -168,12 +172,12 @@ def usage(setup):
 Without an option it puts {setup.title} into Linda for you, or updates the copy it put there before.
   --remove   take {setup.title} out of Linda again
   --status   say whether {setup.title} is in Linda for you, and which version
-  --yes      answer its question with yes
+  --yes      answer its questions with yes
   --window   say it in a window, as the entry in the applications menu does
   --help     this text"""
 
 
-def agreed(question):
+def agreed(question, _yes=""):
 	"""A yes in words. Nothing else is one, and where nobody can answer it is a no."""
 	try:
 		return input(question + " Type yes and press Enter, or only press Enter for no: ").strip().lower() in ("yes", "y")
@@ -208,7 +212,7 @@ def showWindow(facts, action):
 			Gtk.main_iteration()
 		return answer
 
-	setup = Setup(facts, lambda question: box(question, Gtk.MessageType.QUESTION, "_Keep it", "_Replace it", chosen=1) == 2)
+	setup = Setup(facts, lambda question, yes: box(question, Gtk.MessageType.QUESTION, "_Keep it", yes, chosen=1) == 2)
 	done, said = run(setup, action)
 	while box(
 		said, Gtk.MessageType.INFO if done else Gtk.MessageType.WARNING, "_Close",
@@ -231,14 +235,14 @@ def main(options):
 	with open(FACTS, encoding="utf-8") as f:
 		facts = json.load(f)
 	action, window, ask = Setup.install, False, agreed
-	setup = Setup(facts, lambda question: ask(question))
+	setup = Setup(facts, lambda question, yes: ask(question, yes))
 	for option in options:
 		if option == "--remove":
 			action = Setup.remove
 		elif option == "--status":
 			action = Setup.status
 		elif option == "--yes":
-			def ask(_question):
+			def ask(_question, _yes=""):
 				return True
 		elif option == "--window":
 			window = True

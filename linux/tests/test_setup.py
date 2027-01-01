@@ -70,7 +70,14 @@ class SetupTest(unittest.TestCase):
 		self.assertIn(f"was updated in Linda, from 0.9 to {FACTS['version']}", self.run_())
 		self.assertEqual(tree(SOURCE), tree(self.target))
 		self.state.write_text(json.dumps({"disabledAddons": ["Another"], "backCompatToAPIVersion": [2026, 1, 0]}))
-		self.run_("--remove")
+		if FACTS.get("ask"):
+			for answer in ("", "no\n"):
+				self.assertIn("Nothing was changed", self.run_("--remove", answer=answer))
+			self.assertEqual([], self.listed())
+			self.assertTrue(self.target.exists())
+			self.assertIn("goes when Linda starts the next time", self.run_("--remove", answer="yes\n"))
+			self.assertIn("is now in Linda for you", self.run_())
+		self.run_("--remove", "--yes")
 		if LINDA_REMOVES:
 			self.assertEqual([FACTS["addon"]], self.listed())
 			self.assertTrue(self.target.exists())

@@ -31,7 +31,8 @@ Installed add-ons, press the Applications key, and choose Help.
 
 ## Take it out
 
-Start "Add ClassicSpeech to Linda" again, press Tab to come to "Take ClassicSpeech out of Linda", and press Space. Or run
+Start "Add ClassicSpeech to Linda" again, press Tab to come to "Take ClassicSpeech out of Linda", and press Space. It
+asks whether you are sure: press Tab to come to "Take it out", and press Space again. Or run
 `classicspeech-linda-setup --remove`. Then restart Linda.
 
 As on Windows, Linda then puts back the settings of hers that ClassicSpeech changed, and deletes ClassicSpeech's own settings,

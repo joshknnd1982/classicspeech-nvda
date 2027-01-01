@@ -86,6 +86,7 @@ stdenvNoCC.mkDerivation {
     after = "Its settings are in Linda's menu: press Linda+N, then choose Preferences, then ClassicSpeech.";
     kept = "";
     gone = "Linda then puts back the settings of hers that ClassicSpeech changed, and deletes ClassicSpeech's own settings, voice profiles and schemes. To keep them, export them in ClassicSpeech first. If you change your mind, put ClassicSpeech into Linda again before Linda starts the next time.";
+    ask = "Take ClassicSpeech out of Linda? When Linda starts the next time, she then deletes ClassicSpeech's settings, voice profiles and schemes. To keep them, export them in ClassicSpeech first.";
   };
   passAsFile = [ "facts" ];
 
