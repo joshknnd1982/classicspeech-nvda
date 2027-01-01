@@ -73,7 +73,7 @@ class SetupTest(unittest.TestCase):
 		if FACTS.get("ask"):
 			for answer in ("", "no\n"):
 				self.assertIn("Nothing was changed", self.run_("--remove", answer=answer))
-			self.assertEqual([], self.listed())
+			self.assertFalse(self.listed())
 			self.assertTrue(self.target.exists())
 			self.assertIn("goes when Linda starts the next time", self.run_("--remove", answer="yes\n"))
 			self.assertIn("is now in Linda for you", self.run_())
