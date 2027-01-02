@@ -138,6 +138,8 @@ The `Verify and package ClassicSpeech` workflow runs for:
 
 It checks out a fresh NVDA source tree for compatibility harnesses, compiles the add-on and tests, runs every `tests/*harness.py` script, builds an add-on archive, and uploads the archive with its SHA-256 sidecar. A green local harness gate is useful pre-push evidence, but the completed GitHub Actions result is the CI gate.
 
+NVDA's development version is checked with the Python it ships, because its source can't be imported by an older one. Separate jobs run the harnesses with the source of the NVDA 2026.3.3 release, on Python 3.13 and on the 3.11 that NVDA 2025 ships, and the profile switching harness with NVDA 2025.1. Set `CLASSICSPEECH_NVDA_REF` to the branch or tag when you run the harnesses with anything but NVDA's `master`.
+
 ## Verification ladder
 
 A green GitHub check is necessary but not sufficient for ClassicSpeech.

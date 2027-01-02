@@ -117,6 +117,8 @@ def _install_stand_ins(nvda_source, folder):
 	)
 	_module("addonAPIVersion", CURRENT=(2026, 1, 0), BACK_COMPAT_TO=(2026, 1, 0))
 	_module("buildVersion", version_year=2026, version_major=1, version_minor=0)
+	# NVDA 2025 asks for the Windows version as it is imported; these tests also run on Linux.
+	_module("winVersion", getWinVer=lambda: 10, WIN10=10)
 	_module("garbageHandler", TrackedObject=_TrackedObject)
 	_module("fileUtils", FaultTolerantFile=_fault_tolerant_file)
 	_module("synthSettingsRing", SynthSettingsRing=_SettingsRing)
