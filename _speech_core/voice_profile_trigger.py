@@ -1,7 +1,7 @@
 """Speech-manager trigger adapter for a temporary ClassicSpeech Voice Profile overlay."""
 from __future__ import annotations
 
-from .nvda_settings_backup import profile_stack, switch_profile_stack
+from .nvda_settings_backup import add_temporary_profile, profile_stack, remove_temporary_profile
 
 
 def _do_not_save_settings(*args, **kwargs):
@@ -60,6 +60,26 @@ class VoiceProfileDirectSettingsTransaction:
 	def driver(self):
 		return self._driver
 
+	def _find_loaded_driver(self):
+		"""Use the synthesizer as NVDA has it loaded now; False when NVDA speaks with another one.
+
+		NVDA loads a synthesizer anew after another one spoke, and when the user goes
+		to a program whose configuration profile names another one. The object it had
+		before is unloaded then, and setting anything on it can crash.
+		"""
+		try:
+			from synthDriverHandler import getSynth
+
+			active = getSynth()
+		except Exception:
+			return True
+		if active is self._driver:
+			return True
+		if active is None or str(getattr(active, "name", "")) != str(getattr(self._driver, "name", "")):
+			return False
+		self._driver = active
+		return True
+
 	def _setting_ids(self):
 		ids = [
 			getattr(setting, "id", "")
@@ -78,7 +98,7 @@ class VoiceProfileDirectSettingsTransaction:
 		return selector_ids + [setting_id for setting_id in ids if setting_id not in {"voice", "variant"}]
 
 	def enter(self):
-		if self.active:
+		if self.active or not self._find_loaded_driver():
 			return
 		setting_ids = self._setting_ids()
 		self._original = {setting_id: getattr(self._driver, setting_id) for setting_id in setting_ids}
@@ -102,7 +122,10 @@ class VoiceProfileDirectSettingsTransaction:
 	def exit(self):
 		if not self.active:
 			return
-		self._restore()
+		changed = self._driver
+		# A synthesizer NVDA loaded since then has the voice from the configuration, as it will have the user's.
+		if self._find_loaded_driver() and self._driver is changed:
+			self._restore()
 		self._original = {}
 		self.active = False
 
@@ -146,6 +169,7 @@ class CrossSynthProfileTrigger:
 		self._profile_factory = profile_factory
 		self._active_synth_getter = active_synth_getter
 		self._profile = None
+		self._below = None
 		self._switched = False
 		self._paused = False
 
@@ -201,7 +225,9 @@ class CrossSynthProfileTrigger:
 		profile = self._new_profile()
 		# Only a synthesizer this trigger makes NVDA load may be kept from saving.
 		self._switched = self._active_synth_name() != self._synth_name
-		switch_profile_stack(manager, profile_stack(manager) + [profile])
+		stack = profile_stack(manager)
+		add_temporary_profile(manager, profile)
+		self._below = stack[-1] if stack else None
 		self._profile = profile
 
 	def exit(self):
@@ -218,12 +244,9 @@ class CrossSynthProfileTrigger:
 		from .voice_profile_overlay import carry_writes, writes_to_carry
 
 		writes = writes_to_carry(profile, self._belongs_to_overlay)
-		stack = profile_stack(manager)
-		remaining = [entry for entry in stack if entry is not profile]
-		if len(remaining) == len(stack):
-			return
-		switch_profile_stack(manager, remaining)
-		carry_writes(manager, writes)
+		below, self._below = self._below, None
+		if remove_temporary_profile(manager, profile):
+			carry_writes(manager, writes, below)
 
 
 class VoiceProfileOverlayTrigger:
@@ -273,7 +296,7 @@ class VoiceProfileOverlayTrigger:
 		try:
 			if self._direct_transaction is not None:
 				self._direct_transaction.enter()
-			if self._overlay is not None and self._direct_transaction is not None:
+			if self._overlay is not None and self._direct_transaction is not None and self._direct_transaction.active:
 				self._overlay.synchronize_from_driver(self._direct_transaction.driver)
 		except Exception:
 			if self._overlay is not None:

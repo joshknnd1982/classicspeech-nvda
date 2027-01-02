@@ -146,7 +146,7 @@ def _install_stand_ins(nvda_source, folder):
 	return log, queue
 
 
-def _define_synthesizers(handler, commands, names):
+def _define_synthesizers(handler, commands, names, log):
 	"""Two synthesizers that note how they spoke each text, and speak only when told to."""
 	from autoSettingsUtils.driverSetting import BooleanDriverSetting, NumericDriverSetting
 
@@ -196,11 +196,18 @@ def _define_synthesizers(handler, commands, names):
 		def cancel(self):
 			self._waiting.clear()
 
+		def terminate(self):
+			super().terminate()
+			self._unloaded = True
+
 	def accessors(name):
 		def get(self):
 			return self._values[name]
 
 		def set_(self, value):
+			if self.__dict__.get("_unloaded"):
+				# Many synthesizers crash NVDA when they are used after that.
+				log.error(f"{self.name}: {name} was set after the synthesizer was unloaded")
 			self._values[name] = value
 			if name == "voice":
 				# Many synthesizers give a newly chosen voice its own default rate.
@@ -236,7 +243,7 @@ class RealSpeech:
 
 		self.handler = synthDriverHandler
 		self.commands = commands
-		self.synthesizer = _define_synthesizers(synthDriverHandler, commands, ("mine", "other"))
+		self.synthesizer = _define_synthesizers(synthDriverHandler, commands, ("mine", "other"), self.log)
 		from speech import manager, priorities
 
 		self.priorities = priorities.Spri
@@ -261,6 +268,8 @@ class RealSpeech:
 		if self.driver is not None:
 			self.handler.setSynth(None)
 		self._write_user_settings()
+		for profile in Path(self._folder.name, "profiles").iterdir():
+			profile.unlink()
 		self.config.conf = self.config.ConfigManager()
 		if not self.handler.setSynth("mine"):
 			raise AssertionError(self.log.errors)
@@ -289,6 +298,27 @@ class RealSpeech:
 	def voice_settings(self):
 		"""The saved settings of the user's own synthesizer, as NVDA would write them to nvda.ini."""
 		return {key: str(value) for key, value in self.conf.profiles[0]["speech"]["mine"].items()}
+
+	def write_profile(self, name, text):
+		"""Make a configuration profile, as NVDA's Configuration Profiles dialog does."""
+		path = Path(self._folder.name, "profiles", name + ".ini")
+		path.write_text(text, encoding="utf-8")
+		return path
+
+	def program(self, name):
+		"""The trigger of a program whose configuration profile has the same name."""
+		self.conf.triggersToProfiles["app:" + name] = name
+		trigger = self.config.ProfileTrigger()
+		trigger.spec = "app:" + name
+		return trigger
+
+	def switch_program(self, old=None, new=None):
+		"""The user goes from one program to another, as ``appModuleHandler.handleAppSwitch`` does it."""
+		with self.conf.atomicProfileSwitch():
+			if old is not None:
+				old.exit()
+			if new is not None:
+				new.enter()
 
 	def speak(self, sequence, priority=None):
 		self.manager.speak(list(sequence), self.priorities.NORMAL if priority is None else priority)
