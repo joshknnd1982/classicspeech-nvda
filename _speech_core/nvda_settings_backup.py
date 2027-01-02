@@ -27,6 +27,7 @@ before any add-on runs, so it must not import other ClassicSpeech modules.
 from __future__ import annotations
 
 import contextlib
+import functools
 import json
 import os
 import shutil
@@ -257,6 +258,77 @@ def _below_temporary_profiles(conf):
 	finally:
 		if lifted:
 			switch_profile_stack(conf, profile_stack(conf) + lifted)
+
+
+# What NVDA does when the user goes to a program with a configuration profile of its
+# own, or turns a profile on or off by hand. Both look at the newest profile, to keep
+# one turned on by hand on top, and a temporary one is not among those they know.
+_PROFILE_CHANGES = ("_triggerProfileEnter", "manualActivateProfile")
+_ORIGINAL = "_classicSpeechOriginal"
+
+
+def add_temporary_profile(conf, profile):
+	"""Put ``profile``, which NVDA never saves, on top of the stack until it is removed again.
+
+	NVDA changes the user's own profiles below it meanwhile.
+	"""
+	switch_profile_stack(conf, profile_stack(conf) + [profile])
+	for name in _PROFILE_CHANGES:
+		original = getattr(conf, name, None)
+		if callable(original) and not hasattr(original, _ORIGINAL):
+			setattr(conf, name, _below_them(conf, original))
+
+
+def remove_temporary_profile(conf, profile):
+	"""Take ``profile`` off the stack again. Returns False when it isn't there any more."""
+	stack = profile_stack(conf)
+	remaining = [entry for entry in stack if entry is not profile]
+	found = len(remaining) < len(stack)
+	if found:
+		switch_profile_stack(conf, remaining)
+	if not any(_is_temporary(entry, remaining[0]) for entry in remaining[1:]):
+		for name in _PROFILE_CHANGES:
+			original = getattr(getattr(conf, name, None), _ORIGINAL, None)
+			if original is not None:
+				delattr(conf, name)
+				if getattr(conf, name, None) != original:
+					setattr(conf, name, original)
+	return found
+
+
+def _below_them(conf, original):
+	"""Run one of NVDA's profile changes as if no temporary profile were on."""
+
+	@functools.wraps(original)
+	def change(*args, **kwargs):
+		# NVDA's other parts, such as the synthesizer, hear of the change once, when the temporary
+		# profiles are on top again, so a voice that is speaking goes on. A trigger inside speech
+		# tells them nothing, and somebody else may be collecting changes already.
+		tell = getattr(args[0] if args else None, "_shouldNotifyProfileSwitch", True)
+		once = conf.atomicProfileSwitch if tell and getattr(conf, "_shouldHandleProfileSwitch", False) else contextlib.nullcontext
+		with once(), _below_temporary_profiles(conf):
+			return original(*args, **kwargs)
+
+	setattr(change, _ORIGINAL, original)
+	return change
+
+
+@contextlib.contextmanager
+def profile_on_top(conf, profile):
+	"""Take the profiles above ``profile`` off for a moment, so a write through ``config.conf`` lands in it.
+
+	When it isn't on the stack any more, the write lands in the newest profile.
+	"""
+	stack = profile_stack(conf)
+	places = [index for index, entry in enumerate(stack) if entry is profile]
+	covered = bool(places) and places[-1] < len(stack) - 1
+	if covered:
+		switch_profile_stack(conf, stack[: places[-1] + 1])
+	try:
+		yield
+	finally:
+		if covered:
+			switch_profile_stack(conf, stack)
 
 
 def _write_target(conf, path):
