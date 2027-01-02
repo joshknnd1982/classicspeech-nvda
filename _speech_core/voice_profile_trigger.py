@@ -1,6 +1,8 @@
 """Speech-manager trigger adapter for a temporary ClassicSpeech Voice Profile overlay."""
 from __future__ import annotations
 
+from .nvda_settings_backup import profile_stack, switch_profile_stack
+
 
 def _do_not_save_settings(*args, **kwargs):
 	return None
@@ -27,7 +29,8 @@ def keep_settings_out_of_nvda_config(driver):
 	"""Stop a synthesizer instance from saving its settings as the user's NVDA voice settings.
 
 	NVDA saves a synthesizer's current settings to its configuration whenever
-	it saves the configuration, and when it unloads the synthesizer. A
+	it saves the configuration, and when it unloads the synthesizer; NVDA 2027.1
+	also does so before every switch of configuration profiles. A
 	synthesizer ClassicSpeech loads only to speak or edit a scheme voice holds
 	that voice's settings, which must never become the user's settings.
 	Use it only on such a synthesizer, never on the one NVDA speaks with.
@@ -198,12 +201,7 @@ class CrossSynthProfileTrigger:
 		profile = self._new_profile()
 		# Only a synthesizer this trigger makes NVDA load may be kept from saving.
 		self._switched = self._active_synth_name() != self._synth_name
-		manager.profiles.append(profile)
-		try:
-			manager._handleProfileSwitch(shouldNotify=False)
-		except Exception:
-			manager.profiles.remove(profile)
-			raise
+		switch_profile_stack(manager, profile_stack(manager) + [profile])
 		self._profile = profile
 
 	def exit(self):
@@ -220,14 +218,11 @@ class CrossSynthProfileTrigger:
 		from .voice_profile_overlay import carry_writes, writes_to_carry
 
 		writes = writes_to_carry(profile, self._belongs_to_overlay)
-		try:
-			if manager.profiles and manager.profiles[-1] is profile:
-				manager.profiles.pop()
-			else:
-				manager.profiles.remove(profile)
-		except ValueError:
+		stack = profile_stack(manager)
+		remaining = [entry for entry in stack if entry is not profile]
+		if len(remaining) == len(stack):
 			return
-		manager._handleProfileSwitch(shouldNotify=False)
+		switch_profile_stack(manager, remaining)
 		carry_writes(manager, writes)
 
 
