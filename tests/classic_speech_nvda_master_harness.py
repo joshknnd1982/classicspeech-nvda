@@ -130,14 +130,16 @@ class NVDAMasterConfigShapeTests(unittest.TestCase):
 	def test_nvda_master_checkout_is_present_and_identifiable(self):
 		self.assertTrue(NVDA_MASTER.exists(), NVDA_MASTER)
 		self.assertTrue(NVDA_SOURCE.exists(), NVDA_SOURCE)
-		result = subprocess.run(
-			["git", "rev-parse", "--abbrev-ref", "HEAD"],
-			cwd=NVDA_MASTER,
-			text=True,
-			capture_output=True,
-			check=True,
-		)
-		self.assertEqual(result.stdout.strip(), "master")
+
+		def git(*arguments):
+			result = subprocess.run(["git", *arguments], cwd=NVDA_MASTER, text=True, capture_output=True, check=True)
+			return result.stdout.strip()
+
+		checked_out = git("rev-parse", "--abbrev-ref", "HEAD")
+		if checked_out == "HEAD":  # a release's tag rather than a branch
+			checked_out = git("describe", "--tags", "--exact-match")
+		# CI also runs these tests on the NVDA release its users have.
+		self.assertEqual(checked_out, os.environ.get("CLASSICSPEECH_NVDA_REF", "").strip() or "master")
 
 	def test_classic_speech_uses_own_top_level_config_section(self):
 		sections = _top_level_sections(self.config_spec)
@@ -1480,7 +1482,8 @@ class NVDAMasterFullSynthOverlayContractTests(unittest.TestCase):
 		self.assertIn("isinstance(command, ConfigProfileTriggerCommand)", manager)
 		self.assertIn("handlePostConfigProfileSwitch(resetSpeechIfNeeded=False)", manager)
 		self.assertIn("while queue.pendingSequences and isinstance(", manager)
-		self.assertIn("if conf[\"synth\"] != _curSynth.name", synth_handler)
+		# classic_speech_nvda_profile_switch_harness.py runs this code; here only its shape is checked.
+		self.assertIn("conf[\"synth\"] != _curSynth.name", synth_handler)
 		self.assertIn("_curSynth.loadSettings(onlyChanged=True)", synth_handler)
 
 

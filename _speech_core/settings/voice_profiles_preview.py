@@ -85,6 +85,7 @@ class VoiceProfilePreviewController:
 		self._on_finished = on_finished
 		self._captured_driver = None
 		self._original_values: dict[str, object] = {}
+		self._driver_saves_held = False
 		self._token: int | None = None
 		self._timeout_handle = None
 		self._state = "idle"
@@ -120,6 +121,7 @@ class VoiceProfilePreviewController:
 		self._token = self._token_factory()
 		self._state = "queued"
 		self._subscribe()
+		self._hold_driver_saves()
 		try:
 			# A voice assignment can load dependent native defaults. Apply it first,
 			# then only the profile's explicit values; never replay inherited values.
@@ -155,6 +157,27 @@ class VoiceProfilePreviewController:
 			return
 		self._cancel_captured_active_driver()
 		self.finish("canceled")
+
+	def _hold_driver_saves(self) -> None:
+		"""Keep the previewed voice out of the user's settings until it is gone.
+
+		NVDA 2027.1 saves the synthesizer's settings whenever speech switches
+		voices, which an urgent message with its own voice does during a preview.
+		"""
+		if callable(getattr(self._captured_driver, "saveSettings", None)):
+			try:
+				self._captured_driver.saveSettings = lambda *_args, **_kwargs: None
+				self._driver_saves_held = True
+			except Exception:
+				pass
+
+	def _release_driver_saves(self) -> None:
+		if self._driver_saves_held:
+			self._driver_saves_held = False
+			try:
+				del self._captured_driver.saveSettings
+			except Exception:
+				pass
 
 	def _subscribe(self) -> None:
 		if self._subscribed:
@@ -239,6 +262,7 @@ class VoiceProfilePreviewController:
 						self._on_restore_error(setting_id)
 					except Exception:
 						pass
+		self._release_driver_saves()
 		if self._on_finished is not None:
 			try:
 				self._on_finished(reason)

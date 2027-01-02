@@ -151,6 +151,68 @@ def _same(first, second):
 
 # -- NVDA configuration profiles ---------------------------------------------------
 
+# NVDA reads its settings through a stack of configuration profiles, the newest
+# last. Before NVDA 2027.1, ``config.conf.profiles`` was changed in place and
+# ``_handleProfileSwitch`` made NVDA read it again. NVDA 2027.1 hands the whole
+# new stack to ``_handleProfileSwitch`` and must never see ``profiles`` change in
+# place: it compares the two, and every synthesizer remembers the stack it saves
+# its settings to. ClassicSpeech changes the stack only through these functions.
+
+def profile_stack(conf):
+	"""Return a copy of NVDA's stack of configuration profiles, the newest last.
+
+	Inside ``atomicProfileSwitch``, as when speech is canceled, NVDA 2027.1 makes
+	all changes at the end. This is the stack they lead to, which NVDA may not
+	read yet.
+	"""
+	get_stack = getattr(conf, "_getProfileStack", None)
+	return list(get_stack() if callable(get_stack) else conf.profiles)
+
+
+def switch_profile_stack(conf, profiles):
+	"""Make NVDA read the stack ``profiles``, without telling NVDA's other parts about it."""
+	switch = getattr(conf, "_handleProfileSwitch", None)
+	if not callable(switch):
+		raise RuntimeError("NVDA config manager does not expose profile-stack refresh")
+	if callable(getattr(conf, "_getProfileStack", None)):
+		switch(profiles, shouldNotify=False)
+		return
+	earlier = list(conf.profiles)
+	conf.profiles[:] = profiles
+	try:
+		switch(shouldNotify=False)
+	except Exception:
+		conf.profiles[:] = earlier
+		raise
+
+
+def reread_profiles(conf):
+	"""Make NVDA read its profiles again after one of them was edited directly."""
+	switch = getattr(conf, "_handleProfileSwitch", None)
+	if not callable(switch):
+		raise RuntimeError("NVDA config manager does not expose profile-stack refresh")
+	if callable(getattr(conf, "_getProfileStack", None)):
+		# The stack is the same, so a switch would do nothing. NVDA 2027.1 empties
+		# this cache itself when it saves settings below the newest profile.
+		conf.rootSection._cache.clear()
+		return
+	switch(shouldNotify=False)
+
+
+def settings_of_stack(conf, section):
+	"""Return what to write a setting of ``section`` through, so it lands in ``profile_stack(conf)``.
+
+	That is NVDA's configuration, unless NVDA doesn't read that stack yet.
+	"""
+	stack = profile_stack(conf)
+	active = conf.profiles
+	if len(stack) == len(active) and all(first is second for first, second in zip(stack, active)):
+		return conf
+	if section in getattr(conf, "BASE_ONLY_SECTIONS", ()):
+		return conf
+	return type(conf.rootSection)(conf, (), conf.spec, stack)
+
+
 def _base_profile(conf):
 	"""The base configuration, which holds ClassicSpeech's own section."""
 	profiles = getattr(conf, "profiles", None)
@@ -183,19 +245,18 @@ def _below_temporary_profiles(conf):
 	overlays off, the write reaches the configuration NVDA saves. They go back on
 	top, in the same order, afterwards.
 	"""
-	profiles = getattr(conf, "profiles", None)
 	lifted = []
-	if isinstance(profiles, list) and not isinstance(conf, dict):
-		while len(profiles) > 1 and _is_temporary(profiles[-1], profiles[0]):
-			lifted.append(profiles.pop())
+	if isinstance(getattr(conf, "profiles", None), list) and not isinstance(conf, dict):
+		lasting = profile_stack(conf)
+		while len(lasting) > 1 and _is_temporary(lasting[-1], lasting[0]):
+			lifted.insert(0, lasting.pop())
 	if lifted:
-		_refresh(conf)
+		switch_profile_stack(conf, lasting)
 	try:
 		yield
 	finally:
 		if lifted:
-			profiles.extend(reversed(lifted))
-			_refresh(conf)
+			switch_profile_stack(conf, profile_stack(conf) + lifted)
 
 
 def _write_target(conf, path):
@@ -279,10 +340,9 @@ def _mark_changed(conf, name):
 
 def _refresh(conf):
 	"""Make ``config.conf`` read the profiles again after they were edited directly."""
-	refresh = getattr(conf, "_handleProfileSwitch", None)
-	if callable(refresh):
+	if callable(getattr(conf, "_handleProfileSwitch", None)):
 		try:
-			refresh(shouldNotify=False)
+			reread_profiles(conf)
 		except Exception:
 			_debug("could not refresh NVDA's configuration")
 

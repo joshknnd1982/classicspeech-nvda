@@ -5,8 +5,9 @@
 
 OUT becomes the add-on's folder. It holds what scripts/package_addon.py puts into the add-on
 for NVDA on Windows, unchanged but for two files: the manifest gets the line
-"platforms = windows, linux", which Linda needs to load an add-on, and the user guide names
-Linda and says what is different there.
+"platforms = windows, linux", which Linda needs to load an add-on, and where NEWS has one, a
+word on what a version means in Linda; and the user guide names Linda and says what is
+different there.
 """
 from __future__ import annotations
 
@@ -22,6 +23,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import package_addon  # noqa: E402
 
 PLATFORMS = "platforms = windows, linux"
+
+#: For a version whose news is about NVDA: what it means in Linda. It comes first in What's new, in Linda's Add-on Store.
+NEWS = {
+	"1.19": (
+		"* In Linda, this version works as the one before did. It is about a change in NVDA 2027.1, which Linda does not have yet. "
+		"When Linda gets it, ClassicSpeech is ready."
+	),
+}
 
 #: The guide's lines that are true only on Windows: how each begins, and what stands there for Linda.
 #: The name of the screen reader is changed everywhere afterwards, so NVDA here becomes Linda too.
@@ -196,7 +205,9 @@ def manifest(text):
 		sys.exit("The manifest has no line that begins with: version =, or it names platforms already.")
 	text = replace_once(text, version[0], version[0] + "\n" + PLATFORMS)
 	description = re.search(r"^description = .*$", text, re.MULTILINE)
-	return replace_once(text, description[0], for_linda(description[0]))
+	text = replace_once(text, description[0], for_linda(description[0]))
+	news = NEWS.get(version[0].partition("=")[2].strip())
+	return replace_once(text, 'changelog = """', f'changelog = """{news}\n') if news else text
 
 
 def guide(text):

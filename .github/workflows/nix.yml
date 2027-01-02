@@ -24,7 +24,7 @@ env:
   # takes NVDA's newest source instead, which moves on.
   NVDA_REV: release-2026.3.1
   # github.com/sona-linux/sona-community, whose flake.lock has a nixpkgs of its own.
-  COMMUNITY_REV: e28cb79a74ac72b3d599205abc71c68d9c1fc367
+  COMMUNITY_REV: 47a65c6c69e5283a84d4ab56c8e1ebd92382193b
   # Sona's own cache, which has parts of Linda.
   SONA_CACHE: |
     sandbox = true
@@ -115,9 +115,10 @@ jobs:
           ref: ${{ env.LINDA_REV }}
           path: .linda
           persist-credentials: false
+      # NVDA's Python. With an older one, the check that runs NVDA's own speech code skips itself.
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.13"
       - run: python -m pip install configobj==5.0.9
       # One check wants NVDA's branch to have this name.
       - run: git -C .nvda-master checkout -b master

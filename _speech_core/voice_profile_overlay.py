@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import copy
 
+from .nvda_settings_backup import profile_stack, reread_profiles, settings_of_stack, switch_profile_stack
+
 
 def _trace(message: str) -> None:
 	"""Log runtime overlay evidence only when ClassicSpeech debugging is enabled."""
@@ -58,11 +60,13 @@ def carry_writes(config_manager, writes):
 	"""Store ``writes`` through NVDA's configuration, now that the overlay is gone.
 
 	NVDA stores each one in the configuration profile it would have used without
-	the overlay, and saves it with that profile.
+	the overlay, and saves it with that profile. While speech is being canceled,
+	NVDA 2027.1 still reads the overlay, so ``config_manager`` would store them
+	in it again.
 	"""
 	for path, key, value in writes:
 		try:
-			section = config_manager
+			section = settings_of_stack(config_manager, path[0] if path else key)
 			for part in path:
 				if part not in section:
 					section[part] = {}
@@ -102,12 +106,6 @@ class VoiceProfileOverlay:
 			pass
 		return profile
 
-	def _refresh_aggregate(self):
-		refresh = getattr(self._config, "_handleProfileSwitch", None)
-		if not callable(refresh):
-			raise RuntimeError("NVDA config manager does not expose profile-stack refresh")
-		refresh(shouldNotify=False)
-
 	def _effective_value(self, setting_id: str):
 		try:
 			return self._config["speech"][self._synth_name].get(setting_id)
@@ -122,12 +120,7 @@ class VoiceProfileOverlay:
 			f"enter synth={self._synth_name} requestedVariant={self._snapshot.get('variant')!r} "
 			f"effectiveVariantBefore={self._effective_value('variant')!r}"
 		)
-		self._config.profiles.append(profile)
-		try:
-			self._refresh_aggregate()
-		except Exception:
-			self._config.profiles.pop()
-			raise
+		switch_profile_stack(self._config, profile_stack(self._config) + [profile])
 		self._profile = profile
 		self.active = True
 		_trace(f"entered synth={self._synth_name} effectiveVariantAfter={self._effective_value('variant')!r}")
@@ -154,7 +147,7 @@ class VoiceProfileOverlay:
 			raise RuntimeError("Voice Profile overlay could not capture driver settings")
 		self._snapshot = snapshot
 		self._profile["speech"][self._synth_name] = copy.deepcopy(snapshot)
-		self._refresh_aggregate()
+		reread_profiles(self._config)
 		_trace(f"synchronized synth={self._synth_name} requestedVariant={snapshot.get('variant')!r}")
 
 	def _belongs_to_overlay(self, path, key, value):
@@ -164,16 +157,12 @@ class VoiceProfileOverlay:
 	def exit(self):
 		if not self.active:
 			return
-		if not self._config.profiles or self._config.profiles[-1] is not self._profile:
+		stack = profile_stack(self._config)
+		if not stack or stack[-1] is not self._profile:
 			raise RuntimeError("ClassicSpeech Voice Profile overlays must exit in LIFO order")
 		_trace(f"exit synth={self._synth_name} effectiveVariantBefore={self._effective_value('variant')!r}")
 		writes = writes_to_carry(self._profile, self._belongs_to_overlay)
-		self._config.profiles.pop()
-		try:
-			self._refresh_aggregate()
-		except Exception:
-			self._config.profiles.append(self._profile)
-			raise
+		switch_profile_stack(self._config, stack[:-1])
 		self._profile = None
 		self.active = False
 		carry_writes(self._config, writes)
