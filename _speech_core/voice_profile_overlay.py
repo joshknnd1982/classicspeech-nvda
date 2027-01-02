@@ -3,7 +3,14 @@ from __future__ import annotations
 
 import copy
 
-from .nvda_settings_backup import profile_stack, reread_profiles, settings_of_stack, switch_profile_stack
+from .nvda_settings_backup import (
+	add_temporary_profile,
+	profile_on_top,
+	profile_stack,
+	remove_temporary_profile,
+	reread_profiles,
+	settings_of_stack,
+)
 
 
 def _trace(message: str) -> None:
@@ -56,25 +63,29 @@ def writes_to_carry(profile, belongs_to_overlay):
 		return []
 
 
-def carry_writes(config_manager, writes):
+def carry_writes(config_manager, writes, below):
 	"""Store ``writes`` through NVDA's configuration, now that the overlay is gone.
 
 	NVDA stores each one in the configuration profile it would have used without
-	the overlay, and saves it with that profile. While speech is being canceled,
-	NVDA 2027.1 still reads the overlay, so ``config_manager`` would store them
-	in it again.
+	the overlay, and saves it with that profile. That is ``below``, the profile
+	the overlay was put on: the user may have gone to a program with a profile of
+	its own since. While speech is being canceled, NVDA 2027.1 still reads the
+	overlay, so ``config_manager`` would store them in it again.
 	"""
-	for path, key, value in writes:
-		try:
-			section = settings_of_stack(config_manager, path[0] if path else key)
-			for part in path:
-				if part not in section:
-					section[part] = {}
-				section = section[part]
-			section[key] = value
-			_trace(f"kept {'/'.join(path + (key,))} changed while the voice was speaking")
-		except Exception:
-			_trace(f"could not keep {'/'.join(path + (key,))}")
+	if not writes:
+		return
+	with profile_on_top(config_manager, below):
+		for path, key, value in writes:
+			try:
+				section = settings_of_stack(config_manager, path[0] if path else key)
+				for part in path:
+					if part not in section:
+						section[part] = {}
+					section = section[part]
+				section[key] = value
+				_trace(f"kept {'/'.join(path + (key,))} changed while the voice was speaking")
+			except Exception:
+				_trace(f"could not keep {'/'.join(path + (key,))}")
 
 
 class VoiceProfileOverlay:
@@ -94,6 +105,7 @@ class VoiceProfileOverlay:
 		self._snapshot = copy.deepcopy(snapshot)
 		self._profile_factory = profile_factory or _nvda_profile_factory
 		self._profile = None
+		self._below = None
 		self.active = False
 
 	def _build_profile(self):
@@ -120,7 +132,9 @@ class VoiceProfileOverlay:
 			f"enter synth={self._synth_name} requestedVariant={self._snapshot.get('variant')!r} "
 			f"effectiveVariantBefore={self._effective_value('variant')!r}"
 		)
-		switch_profile_stack(self._config, profile_stack(self._config) + [profile])
+		stack = profile_stack(self._config)
+		add_temporary_profile(self._config, profile)
+		self._below = stack[-1] if stack else None
 		self._profile = profile
 		self.active = True
 		_trace(f"entered synth={self._synth_name} effectiveVariantAfter={self._effective_value('variant')!r}")
@@ -162,8 +176,9 @@ class VoiceProfileOverlay:
 			raise RuntimeError("ClassicSpeech Voice Profile overlays must exit in LIFO order")
 		_trace(f"exit synth={self._synth_name} effectiveVariantBefore={self._effective_value('variant')!r}")
 		writes = writes_to_carry(self._profile, self._belongs_to_overlay)
-		switch_profile_stack(self._config, stack[:-1])
+		remove_temporary_profile(self._config, self._profile)
+		below, self._below = self._below, None
 		self._profile = None
 		self.active = False
-		carry_writes(self._config, writes)
+		carry_writes(self._config, writes, below)
 		_trace(f"exited synth={self._synth_name} effectiveVariantAfter={self._effective_value('variant')!r}")

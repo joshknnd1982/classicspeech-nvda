@@ -26,10 +26,7 @@ PLATFORMS = "platforms = windows, linux"
 
 #: For a version whose news is about NVDA: what it means in Linda. It comes first in What's new, in Linda's Add-on Store.
 NEWS = {
-	"1.19": (
-		"* In Linda, this version works as the one before did. It is about a change in NVDA 2027.1, which Linda does not have yet. "
-		"When Linda gets it, ClassicSpeech is ready."
-	),
+	"1.20": "* Everything below is true of Linda too: where it says NVDA, it means Linda.",
 }
 
 #: The guide's lines that are true only on Windows: how each begins, and what stands there for Linda.

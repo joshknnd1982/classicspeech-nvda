@@ -2,7 +2,8 @@
 
 Voice profiles and scheme voices push a temporary configuration profile while
 they speak. NVDA 2027.1 changed how its configuration, synthesizers and speech
-queue do that, so these tests run NVDA's real code (``nvda_real_speech``), from
+queue do that, and the user can go to a program with a configuration profile of
+its own at any moment, so these tests run NVDA's real code (``nvda_real_speech``), from
 the source tree in ``CLASSICSPEECH_NVDA_MASTER``. Whatever happens while a
 temporary voice speaks, the user's own voice speaks afterwards, the saved voice
 settings are unchanged, and NVDA logs no error.
@@ -321,6 +322,174 @@ class TemporaryVoiceTests(unittest.TestCase):
 		self.nvda.driver.rate = 61
 		self.nvda.driver.saveSettings()
 		self.assertEqual(self.nvda.voice_settings(), {**self.settings, "rate": "61"})
+
+	# -- the user's own configuration profiles ----------------------------------------
+	def _program(self, name="notepad", settings="[speech]\n\t[[mine]]\n\t\trate = 81\n"):
+		self.nvda.write_profile(name, settings + "[presentation]\n\treportTooltips = True\n")
+		return self.nvda.program(name)
+
+	def _profile_names(self):
+		return [getattr(profile, "name", None) for profile in self.nvda.stack()[1:]]
+
+	def _tooltips(self):
+		return self.nvda.conf["presentation"]["reportTooltips"]
+
+	def _assert_in_program(self, names, rate=81):
+		"""Only the user's profiles are on, in NVDA's order, and the program's voice speaks."""
+		nvda = self.nvda
+		self.assertEqual(nvda.log.errors, [])
+		self.assertEqual(self._profile_names(), names)
+		nvda.spoken.clear()
+		nvda.speak(["in the program"])
+		nvda.finish()
+		self.assertEqual(self._heard(), [("in the program", "mine", "first", rate)])
+		self.assertEqual(nvda.voice_settings(), self.settings)
+		for method in ("_triggerProfileEnter", "manualActivateProfile"):
+			self.assertNotIn(method, vars(nvda.conf), "NVDA's own code is back")
+
+	def test_a_program_with_its_own_profile_gets_it_while_a_voice_speaks(self):
+		voices = {
+			"voice profile": lambda: self._in_voice(["one", self.nvda.commands.EndUtteranceCommand(), "two"]),
+			"scheme voice in a voice profile": lambda: self._in_voice(["one", *self._in_voice("link", SCHEME_VOICE), "two"]),
+			"another synthesizer": lambda: self._in_other_synthesizer(["one", self.nvda.commands.EndUtteranceCommand(), "two"]),
+		}
+		for name, sequence in voices.items():
+			for spoken_before in (0, 2):
+				for end in ("finish", "cancel"):
+					with self.subTest(voice=name, steps=spoken_before, end=end):
+						self.setUp()
+						program = self._program()
+						self.nvda.speak(sequence())
+						for _count in range(spoken_before):
+							self.nvda.step()
+						voice = (self.nvda.driver.name, self.nvda.driver.voice, self.nvda.driver.rate)
+						self.nvda.switch_program(new=program)
+						self.assertEqual(self.nvda.log.errors, [])
+						self.assertTrue(self._tooltips(), "the program's settings apply at once")
+						self.assertEqual(
+							(self.nvda.driver.name, self.nvda.driver.voice, self.nvda.driver.rate), voice,
+							"the voice that is speaking goes on",
+						)
+						getattr(self.nvda, end)()
+						self.assertTrue(self._tooltips())
+						self._assert_in_program(["notepad"])
+						self.nvda.switch_program(old=program)
+						self.assertFalse(self._tooltips())
+						self._assert_back_to_normal()
+
+	def test_going_from_one_program_to_another_while_a_voice_speaks(self):
+		first, second = self._program("first"), self._program("second", "[speech]\n\t[[mine]]\n\t\trate = 90\n")
+		self.nvda.switch_program(new=first)
+		self.nvda.speak(self._in_voice("profile"))
+		self.nvda.switch_program(first, second)
+		self.assertEqual(self.nvda.driver.rate, 70)
+		self.nvda.finish()
+		self._assert_in_program(["second"], 90)
+		self.nvda.speak(self._in_voice("profile"))
+		self.nvda.switch_program(old=second)
+		self.nvda.finish()
+		self._assert_back_to_normal()
+
+	def test_nvdas_other_parts_hear_of_the_program_once_with_its_settings(self):
+		for atomic in (True, False):
+			with self.subTest(atomic=atomic):
+				self.setUp()
+				program = self._program()
+				heard = []
+
+				def switched(prevConf=None):
+					heard.append((prevConf["presentation"]["reportTooltips"], self._tooltips(), self.nvda.driver.rate))
+
+				self.nvda.config.post_configProfileSwitch.register(switched)
+				self.nvda.speak(self._in_voice("profile"))
+				# NVDA before 2027.1 knows the earlier value only of a setting read since its last switch.
+				self.assertFalse(self._tooltips())
+				if atomic:
+					self.nvda.switch_program(new=program)
+				else:
+					program.enter()
+				self.assertEqual(heard, [(False, True, 70)])
+				self.nvda.finish()
+				self.assertEqual(len(heard), 1, "the end of the voice is no news for NVDA's other parts")
+				self._assert_in_program(["notepad"])
+
+	def test_a_profile_turned_on_by_hand_stays_above_the_programs(self):
+		program = self._program()
+		self.nvda.write_profile("mine by hand", "[speech]\n\t[[mine]]\n\t\trate = 33\n")
+		self.nvda.conf.manualActivateProfile("mine by hand")
+		self.nvda.speak(self._in_voice("profile"))
+		self.nvda.switch_program(new=program)
+		self.assertEqual(self._profile_names()[:2], ["notepad", "mine by hand"])
+		self.nvda.finish()
+		self._assert_in_program(["notepad", "mine by hand"], 33)
+		self.assertTrue(self._tooltips())
+
+	def test_profiles_turned_on_and_off_by_hand_while_a_voice_speaks(self):
+		for name, rate in (("one", 31), ("two", 32)):
+			self.nvda.write_profile(name, f"[speech]\n\t[[mine]]\n\t\trate = {rate}\n")
+		for name, expected, rate in (("one", ["one"], 31), ("two", ["two"], 32), (None, [], 42)):
+			with self.subTest(profile=name):
+				self.nvda.speak(self._in_voice("profile"))
+				self.nvda.conf.manualActivateProfile(name)
+				self.assertEqual((self.nvda.driver.voice, self.nvda.driver.rate), ("second", 70))
+				self.nvda.finish()
+				self._assert_in_program(expected, rate)
+		self._assert_back_to_normal()
+
+	def test_a_program_that_wants_another_synthesizer_gets_it(self):
+		for sequence in (self._in_voice, lambda text: self._in_voice([text, *self._in_voice("link", SCHEME_VOICE)])):
+			self.setUp()
+			program = self._program(settings="[speech]\n\tsynth = other\n\t[[other]]\n\t\tvoice = third\n\t\trate = 66\n")
+			self.nvda.speak(sequence("profile"))
+			self.nvda.step()
+			self.nvda.switch_program(new=program)
+			self.assertEqual(self.nvda.log.errors, [])
+			self.assertEqual((self.nvda.driver.name, self.nvda.driver.voice, self.nvda.driver.rate), ("other", "third", 66))
+			self.nvda.finish()
+			self.assertEqual(self._profile_names(), ["notepad"])
+			self.nvda.spoken.clear()
+			self.nvda.speak(["before", *self._in_voice("profile"), "after"])
+			self.nvda.finish()
+			self.assertEqual(
+				self._heard(), [("before", "other", "third", 66), ("profile", "other", "second", 70), ("after", "other", "third", 66)]
+			)
+			self.nvda.switch_program(old=program)
+			self._assert_back_to_normal()
+
+	def test_a_setting_changed_before_the_program_switch_is_not_saved_in_the_programs_profile(self):
+		for by_hand in (False, True):
+			with self.subTest(by_hand=by_hand):
+				self.setUp()
+				program = self._program()
+				before = self.nvda.write_profile("by hand", "[speech]\n\t[[mine]]\n\t\trate = 33\n")
+				if by_hand:
+					self.nvda.conf.manualActivateProfile("by hand")
+				self.nvda.speak(self._in_voice("profile"))
+				self.nvda.conf["keyboard"]["speakTypedWords"] = 2
+				self.nvda.switch_program(new=program)
+				self.nvda.conf["presentation"]["reportHelpBalloons"] = True
+				self.nvda.finish()
+				self._assert_in_program(["notepad", "by hand"] if by_hand else ["notepad"], 33 if by_hand else 81)
+				self.assertEqual(self.nvda.conf["keyboard"]["speakTypedWords"], 2)
+				self.nvda.conf.save()
+				self.assertIn("speakTypedWords = 2", (before if by_hand else self.nvda.ini).read_text(encoding="utf-8"))
+				self.assertNotIn("speakTypedWords", before.with_name("notepad.ini").read_text(encoding="utf-8"))
+				self.assertNotIn("warm", before.with_name("notepad.ini").read_text(encoding="utf-8"))
+				self.nvda.switch_program(old=program)
+				self.assertEqual(self.nvda.conf["keyboard"]["speakTypedWords"], 2)
+				self.assertEqual(self.nvda.log.errors, [])
+
+	def test_a_program_whose_profile_cannot_be_read_changes_nothing(self):
+		program = self._program()
+		self.nvda.write_profile("notepad", "[[[broken\n")
+		self.nvda.speak(["before", *self._in_voice("profile"), "after"])
+		self.nvda.step(), self.nvda.step()
+		self.nvda.switch_program(new=program)
+		self.assertEqual(len(self.nvda.log.errors), 1, self.nvda.log.errors)
+		self.nvda.log.errors.clear()
+		self.nvda.finish()
+		self.assertEqual([text for text, *_rest in self._heard()], ["before", "profile", "after"])
+		self._assert_back_to_normal()
 
 
 if __name__ == "__main__":

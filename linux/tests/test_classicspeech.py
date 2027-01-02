@@ -770,6 +770,71 @@ one.mark_applied()
 	session.end()
 
 
+def test_aProgramWithItsOwnProfile(start):
+	"""The user goes to a program with a configuration profile of its own, and back, while a voice profile is speaking."""
+	session = start(replace={"synth =": "synth = espeak"}, files={
+		"profiles/letters.ini": "schemaVersion = 25\n[speech]\n\t[[espeak]]\n\t\tpitch = 65\n",
+		"profileTriggers.ini": "[triggersToProfiles]\napp:letters = letters\n"})
+	session.desktop.startApp([sys.executable, str(PROGRAMS / "letters.py")], title="My letters")
+	session.quiet(session.mark(), 1.0)
+	desktopSession.activate("Fixture window")
+	session.quiet(session.mark(), 1.0)
+	# The voice is slow, so that it is still speaking when the other window comes.
+	inside(session, """
+import synthDriverHandler
+from globalPlugins._speech_core.settings.voice_profiles_config import VoiceProfileStore
+one = VoiceProfileStore(synthDriverHandler.getSynth())
+for name, value in (("pitch", 80), ("rate", 0)):
+	one.set_value("focusNavigation", name, value)
+one.apply()
+one.mark_applied()
+witness.switches = []
+witness.switched = lambda **_others: witness.switches.append([getattr(one, "name", None) for one in config.conf.profiles])
+config.post_configProfileSwitch.register(witness.switched)
+""")
+	names = "result = [getattr(one, 'name', None) for one in config.conf.profiles]"
+	switches = "result, witness.switches[:] = list(witness.switches), []"
+	title = "import synthDriverHandler\nresult = synthDriverHandler.getSynth().pitch"
+	usual = inside(session, title)
+	assert usual not in (65, 80)
+
+	def speaking(*keys):
+		"""Something said in the voice profile's voice after the keys, and not yet to its end."""
+		mark = session.mark()
+		session.press(*keys)
+		session.wait(lambda: any(one["kind"] == "speech" and one["pitch"] == 80 for one in session.records(mark)), mark, "the slow voice")
+
+	def go(window, before, during, after, pitch):
+		"""To another window in the middle of it: which profiles are on before, as Linda's other parts are told, and afterwards."""
+		assert inside(session, names) == before, "the voice was not speaking any more"
+		mark = session.mark()
+		desktopSession.activate(window)
+		print(f"  {window}:", session.quiet(mark, 1.5))
+		told = inside(session, switches)
+		print("    the profiles as Linda's other parts were told:", told)
+		assert told[:1] == [during]
+		session.press("control")
+		session.quiet(session.mark(), 0.5)
+		assert inside(session, names) == after
+		assert inside(session, title) == pitch
+
+	press(session, "Tab", wait=0.5)
+	session.press("control")
+	inside(session, switches)
+	speaking("shift+Tab")
+	go("My letters", [None, None], [None, "letters", None], [None, "letters"], 65)
+	speaking("Tab")
+	go("Fixture window", [None, "letters", None], [None, None], [None], usual)
+	# By hand, as with a key that Linda's Input Gestures window gave to a profile.
+	speaking("Tab")
+	assert inside(session, "config.conf.manualActivateProfile('letters')\n" + names) == [None, "letters", None]
+	assert inside(session, "config.conf.manualActivateProfile(None)\n" + names) == [None, None]
+	session.press("control")
+	session.quiet(session.mark(), 0.5)
+	assert inside(session, names) == [None] and inside(session, title) == usual
+	session.end()
+
+
 def test_soundsForItems(start, tmp_path):
 	session = start(replace={"synth =": "synth = espeak"})
 	button, only, focus = tone(tmp_path / "button.wav", 500), tone(tmp_path / "check box.wav", 900), tone(tmp_path / "focus.wav", 300)

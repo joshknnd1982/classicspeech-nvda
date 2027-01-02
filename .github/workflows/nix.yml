@@ -147,7 +147,7 @@ jobs:
           - webSettings or voiceProfilesWindow or schemesWindow or theUpdateOffer or inSpanish
           - verbosityInAProgram or positionsAndMenus or defaultButton or currentObject or messagesWithPriority or previews
           - numbersDates or pageSummary or verbosityOnAPage or schemesOnAPage or edgeNotifications or filesInCaja
-          - voicesForKinds or soundsForItems or exportAndImport or test_reset or removalPuts
+          - voicesForKinds or aProgramWithItsOwn or soundsForItems or exportAndImport or test_reset or removalPuts
           - everyList
     steps:
       - uses: actions/checkout@v5
